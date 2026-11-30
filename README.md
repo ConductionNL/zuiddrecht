@@ -30,7 +30,7 @@ Wij kozen voor een dashboard in Nextcloud zelf. Drie redenen:
 
 - Een computer met Windows, macOS of Linux. Apple Silicon (M1 en later) werkt ook.
 - [Docker Desktop](https://docs.docker.com/get-docker/), of Docker Engine met de Compose-plugin.
-- Ongeveer 5 GB vrije schijfruimte en 2 GB vrij geheugen. Gemeten: de images zijn samen 3,1 GB, de draaiende demo gebruikt ongeveer 800 MB. OpenProject neemt daarvan 600 MB.
+- Ongeveer 6 GB vrije schijfruimte en 2 GB vrij geheugen. Gemeten: de images zijn samen 3,9 GB, de draaiende demo gebruikt ongeveer 900 MB. OpenProject neemt daarvan 700 MB.
 - Poort 8080 en 8081 vrij. Is een ervan bezet, kies dan een andere poort (zie stap 3).
 - Internet voor de eerste download.
 
@@ -61,7 +61,7 @@ Heeft u geen Git, download dan de [zip](https://github.com/ConductionNL/zuiddrec
 docker compose up -d
 ```
 
-De eerste keer downloadt Docker ongeveer 1,5 GB. Dat duurt een paar minuten. Daarna start de werkplek binnen enkele seconden. De images bevatten een Nextcloud die al is geïnstalleerd, met thema en demo erin. OpenProject heeft meer tijd nodig: gemeten tussen anderhalve en vijf minuten, afhankelijk van hoe druk uw computer is. Tot die tijd tonen de widgets met werkpakketten nog niets.
+De eerste keer downloadt Docker ongeveer 2 GB. Dat duurt een paar minuten. Daarna start de werkplek binnen enkele seconden. De images bevatten een Nextcloud die al is geïnstalleerd, met thema en demo erin. OpenProject heeft meer tijd nodig: gemeten tussen een en vijf minuten, afhankelijk van hoe druk uw computer is. Tot die tijd tonen de widgets met werkpakketten nog niets.
 
 Is poort 8080 of 8081 bezet? Start dan op andere poorten:
 

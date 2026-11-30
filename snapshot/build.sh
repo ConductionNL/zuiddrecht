@@ -72,7 +72,7 @@ done
 users=$(occ user:list --info --output=json | docker exec -i "$nc" php -r '
     $users = [];
     foreach (json_decode(stream_get_contents(STDIN), true) as $id => $info) {
-        // People have an email address; admin and the apps' service accounts have none.
+        // People have an email address; admin and the service accounts of the apps have none.
         if ($id !== "admin" && ($info["email"] ?? "") !== "") {
             $users[] = ["id" => $id, "name" => $info["display_name"], "email" => $info["email"]];
         }
