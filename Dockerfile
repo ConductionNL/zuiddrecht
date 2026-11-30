@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Nextcloud with thematiq, launchpad, OpenRegister, OpenCatalogi, dossiq,
-# pipelinq and the OpenProject integration, installed and seeded at build time so a demo starts
+# pipelinq, Calendar and the OpenProject integration, installed and seeded at build time so a demo starts
 # in seconds. Run snapshot/build.sh first: it installs the demo
 # once from the `apps` stage and writes the result to snapshot/out.
 #
@@ -21,6 +21,7 @@ ARG OPENCATALOGI_VERSION=2.1.97-unstable.20261130084331
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 ARG USER_OIDC_VERSION=8.13.0
+ARG CALENDAR_VERSION=6.7.0
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
@@ -32,7 +33,9 @@ RUN set -eux; \
     curl -fsSL "https://github.com/ConductionNL/dossiq/releases/download/v${DOSSIQ_VERSION}/dossiq-${DOSSIQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v${PIPELINQ_VERSION}/pipelinq-${PIPELINQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v${USER_OIDC_VERSION}/user_oidc-v${USER_OIDC_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/nextcloud-releases/calendar/releases/download/v${CALENDAR_VERSION}/calendar-v${CALENDAR_VERSION}.tar.gz" | tar -xz; \
     test -f user_oidc/appinfo/info.xml; \
+    test -f calendar/appinfo/info.xml; \
     test -f openregister/appinfo/info.xml; \
     test -f openregister/lib/Settings/example-sets/zuiddrecht.json; \
     test -f openregister/lib/Settings/brp_register.json; \
