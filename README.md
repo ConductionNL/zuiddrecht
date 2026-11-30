@@ -7,6 +7,9 @@ De omgeving bevat:
 - **Nextcloud 34**, de werkplek zelf.
 - **[Thematiq](https://github.com/ConductionNL/thematiq)**, met het thema Zuiddrecht: kleuren, lettertype, logo en de driekleurige streep.
 - **[Launchpad](https://github.com/ConductionNL/launchpad)**, de startpagina. Elke medewerker landt op een eigen dashboard.
+- **[OpenProject](https://www.openproject.org/)**, voor projecten en werkpakketten. Het is gekoppeld aan Nextcloud met de officiële app [OpenProject Integration](https://apps.nextcloud.com/apps/integration_openproject). De werkpakketten op de dashboards komen daaruit.
+
+De demo start in het Engels. Elke medewerker kan zelf naar het Nederlands overstappen, zie [Taal](#taal).
 
 ## Waarom zo
 
@@ -16,7 +19,7 @@ Die omgevingen hebben allebei een startpagina boven de losse programma's. openDe
 
 Wij kozen voor een dashboard in Nextcloud zelf. Drie redenen:
 
-- **Minder bewegende delen.** Launchpad is een app in Nextcloud. Er draait geen aparte portaaldienst met een eigen database, eigen login en eigen updates. Deze demo bestaat uit drie containers.
+- **Minder bewegende delen.** Launchpad is een app in Nextcloud. Er draait geen aparte portaaldienst met een eigen database, eigen login en eigen updates. Nextcloud zelf draait in drie containers. OpenProject is de vierde.
 - **Meer functionaliteit.** Bestanden, agenda, contacten en de hele Nextcloud App Store zitten er meteen bij. Het dashboard hoeft die niet na te bouwen.
 - **Widgets uit de apps zelf.** Elke Nextcloud-app kan een widget aanbieden. Launchpad zet die op het dashboard. Een nieuwe app brengt zo zijn eigen widget mee. Niemand hoeft per app een koppeling te bouwen.
 
@@ -24,8 +27,8 @@ Wij kozen voor een dashboard in Nextcloud zelf. Drie redenen:
 
 - Een computer met Windows, macOS of Linux. Apple Silicon (M1 en later) werkt ook.
 - [Docker Desktop](https://docs.docker.com/get-docker/), of Docker Engine met de Compose-plugin.
-- Ongeveer 3 GB vrije schijfruimte en 1 GB vrij geheugen. Gemeten: de images zijn samen 2,2 GB, de draaiende demo gebruikt ongeveer 350 MB.
-- Poort 8080 vrij. Is die bezet, kies dan een andere poort (zie stap 3).
+- Ongeveer 5 GB vrije schijfruimte en 2 GB vrij geheugen. Gemeten: de images zijn samen SIZE_TOTAL, de draaiende demo gebruikt ongeveer RAM_TOTAL. OpenProject neemt daarvan RAM_OP.
+- Poort 8080 en 8081 vrij. Is een ervan bezet, kies dan een andere poort (zie stap 3).
 - Internet voor de eerste download.
 
 ## Stap voor stap
@@ -55,15 +58,15 @@ Heeft u geen Git, download dan de [zip](https://github.com/ConductionNL/zuiddrec
 docker compose up -d
 ```
 
-De eerste keer downloadt Docker ongeveer 2 GB. Dat duurt een paar minuten. Daarna start de werkplek binnen enkele seconden. De images bevatten een Nextcloud die al is geïnstalleerd, met thema en demo erin.
+De eerste keer downloadt Docker ongeveer DOWNLOAD_SIZE. Dat duurt een paar minuten. Daarna start de werkplek binnen enkele seconden. De images bevatten een Nextcloud die al is geïnstalleerd, met thema en demo erin. OpenProject heeft meer tijd nodig: gemeten OP_START seconden. Tot die tijd tonen de widgets met werkpakketten nog niets.
 
-Is poort 8080 bezet? Start dan op een andere poort:
+Is poort 8080 of 8081 bezet? Start dan op andere poorten:
 
 ```bash
-PORT=8090 docker compose up -d
+PORT=8090 OPENPROJECT_PORT=8091 docker compose up -d
 ```
 
-Op Windows in PowerShell maakt u eerst een bestand `.env` met de regel `PORT=8090`, en start dan gewoon met `docker compose up -d`.
+Op Windows in PowerShell maakt u eerst een bestand `.env` met de regels `PORT=8090` en `OPENPROJECT_PORT=8091`, en start dan gewoon met `docker compose up -d`.
 
 ### 4. Controleer of het draait
 
@@ -71,13 +74,31 @@ Op Windows in PowerShell maakt u eerst een bestand `.env` met de regel `PORT=809
 docker compose ps
 ```
 
-Bij `nextcloud` en `db` staat `healthy`. Staat er `starting`, wacht dan een paar seconden.
+Bij `nextcloud` en `db` staat `healthy`. Staat er `starting`, wacht dan een paar seconden. Bij `openproject` duurt dat ongeveer anderhalve minuut.
 
 ### 5. Log in
 
-Open <http://localhost:8080> (of uw eigen poort) en log in als `pieter` met wachtwoord `Zuiddrecht-demo-2026!`. U landt op het dashboard Vandaag.
+Open <http://localhost:8080> (of uw eigen poort) en log in als `pieter` met wachtwoord `Zuiddrecht-demo-2026!`. U landt op het dashboard Today.
 
 De eerste pagina na het starten laadt soms een halve minuut. Daarna gaat het vlot.
+
+OpenProject staat op <http://localhost:8081>. U logt daar in met dezelfde gebruiker en hetzelfde wachtwoord. Pieter vindt er het project Gemeente Zuiddrecht met zijn werkpakketten. In Nextcloud ziet hij die op het dashboard, in de widget van OpenProject en in de zoekfunctie.
+
+## Taal
+
+De demo start in het Engels. Zo stapt een medewerker over naar het Nederlands:
+
+1. Klik rechtsboven op uw naam en kies **Settings**.
+2. Kies bij **Personal info** onder **Language** voor **Nederlands**.
+3. Ververs de pagina.
+
+De werkplek staat dan in het Nederlands. De taal geldt alleen voor die medewerker. Een beheerder kan het ook voor iemand instellen:
+
+```bash
+docker compose exec -u www-data nextcloud php occ user:setting pieter core lang nl
+```
+
+OpenProject heeft een eigen taalinstelling. Die vindt u in OpenProject onder **My account**.
 
 ## Inloggen
 
@@ -93,7 +114,9 @@ Alle demo-medewerkers hebben het wachtwoord `Zuiddrecht-demo-2026!`.
 | `beheer` | Functioneel beheerder | De beheerpagina's |
 | `nieuw` | Noor Nieuw, net in dienst | Het eerste bezoek, nog zonder dashboard |
 
-De beheerder is `admin` met wachtwoord `admin`. De volledige lijst staat in de [documentatie van Launchpad](https://github.com/ConductionNL/launchpad/blob/development/docs/features/demo-seed.md).
+Dezelfde gebruikers bestaan in OpenProject. Pieter, Marieke, Sanne en Hanneke hebben daar werkpakketten.
+
+De beheerder is `admin` met wachtwoord `admin`, in Nextcloud en in OpenProject. De volledige lijst staat in de [documentatie van Launchpad](https://github.com/ConductionNL/launchpad/blob/development/docs/features/demo-seed.md).
 
 Gebruik deze omgeving alleen als demo. De wachtwoorden zijn openbaar.
 
@@ -103,13 +126,14 @@ Kopieer `.env.example` naar `.env` en pas aan wat u wilt. Zonder `.env` gelden d
 
 | Instelling | Standaard | Betekenis |
 |---|---|---|
-| `PORT` | `8080` | Poort op uw computer |
-| `ADMIN_PASSWORD` | `admin` | Wachtwoord van de beheerder |
-| `DEMO_PASSWORD` | leeg | Ander wachtwoord voor de demo-medewerkers |
-| `DEMO_LANGUAGE` | `nl` | Taal van de dashboards: `nl` of `en` |
+| `PORT` | `8080` | Poort van Nextcloud op uw computer |
+| `OPENPROJECT_PORT` | `8081` | Poort van OpenProject op uw computer |
+| `ADMIN_PASSWORD` | `admin` | Wachtwoord van de beheerder, in Nextcloud en OpenProject |
+| `DEMO_PASSWORD` | leeg | Ander wachtwoord voor de demo-medewerkers, in Nextcloud en OpenProject |
+| `DEMO_LANGUAGE` | `en` | Standaardtaal: `en` of `nl` |
 | `ZUIDDRECHT_TAG` | `latest` | Versie van de image |
 
-Deze instellingen werken bij de eerste start van de werkplek. Wijzigt u ze later, begin dan opnieuw. Met `DEMO_LANGUAGE=en` laadt de eerste start de dashboards opnieuw in het Engels. Dat kost ongeveer twintig seconden extra.
+Deze instellingen werken bij de eerste start van de werkplek. Wijzigt u ze later, begin dan opnieuw. Met `DEMO_LANGUAGE=nl` wordt Nederlands de standaardtaal en laadt de eerste start de dashboards opnieuw in het Nederlands. Dat kost ongeveer twintig seconden extra.
 
 ## Stoppen en opnieuw beginnen
 
@@ -138,17 +162,23 @@ docker compose up -d
 
 ## Op een server zetten
 
-Zet de werkplek achter een reverse proxy met HTTPS en vul in `.env` uw domein in:
+Zet de werkplek en OpenProject achter een reverse proxy met HTTPS, elk op een eigen domein. Vul die in `.env` in:
 
 ```bash
 TRUSTED_DOMAINS=localhost zuiddrecht.example.nl
 OVERWRITE_PROTOCOL=https
 OVERWRITE_CLI_URL=https://zuiddrecht.example.nl
+NEXTCLOUD_URL=https://zuiddrecht.example.nl
+OPENPROJECT_URL=https://openproject.zuiddrecht.example.nl
+OPENPROJECT_HOST=openproject.zuiddrecht.example.nl
+OPENPROJECT_HTTPS=true
 ```
+
+De proxy stuurt het eerste domein naar poort `PORT` en het tweede naar `OPENPROJECT_PORT`. Nextcloud en OpenProject roepen elkaar aan op deze adressen. De server moet die domeinen dus zelf ook kunnen bereiken. De eerste start zet de nieuwe adressen in beide programma's.
 
 Kies dan ook een eigen `ADMIN_PASSWORD` en `DEMO_PASSWORD`.
 
-Elke kopie van de images bevat dezelfde installatie. Twee waarden zijn daardoor overal gelijk: de `instanceid` van Nextcloud en het wachtwoord waarmee Nextcloud de database gebruikt. De database is alleen bereikbaar binnen het Docker-netwerk van de demo. De geheime sleutel (`secret`) en de `passwordsalt` zijn wel uniek. Een nieuwe container maakt die bij de eerste start zelf aan.
+Elke kopie van de images bevat dezelfde installatie. Een paar waarden zijn daardoor overal gelijk: de `instanceid` van Nextcloud, de wachtwoorden waarmee Nextcloud en OpenProject de database gebruiken, en de OAuth-sleutels waarmee Nextcloud en OpenProject elkaar vertrouwen. Ook de tokens waarmee de demo-medewerkers al aan OpenProject gekoppeld zijn, staan in de image. De database is alleen bereikbaar binnen het Docker-netwerk van de demo. De geheime sleutel (`secret`) en de `passwordsalt` van Nextcloud zijn wel uniek, net als de `SECRET_KEY_BASE` van OpenProject. Een nieuwe container maakt die bij de start zelf aan. Gebruik deze omgeving dus niet voor echte gegevens.
 
 ## Problemen oplossen
 
@@ -162,14 +192,18 @@ Elke kopie van de images bevat dezelfde installatie. Twee waarden zijn daardoor 
 | Een witte pagina na het inloggen | De eerste pagina na het starten kan een halve minuut laden. Wacht even en ververs. |
 | Het weerbericht laadt niet | De werkplek heeft geen internettoegang. De rest werkt gewoon. |
 | Widgets met zaken blijven leeg | Die komen uit apps die niet in deze demo zitten. Dat is verwacht. |
+| Werkpakketten blijven leeg | OpenProject start nog. Kijk met `docker compose ps` of `openproject` al `healthy` is. |
+| `openproject` blijft `starting` | OpenProject heeft ongeveer 1 GB geheugen nodig. Geef Docker Desktop meer geheugen. |
 
-Logboeken bekijkt u met `docker compose logs nextcloud`.
+Logboeken bekijkt u met `docker compose logs nextcloud` of `docker compose logs openproject`.
 
 ## Hoe het werkt
 
-De demo bestaat uit twee images. `ghcr.io/conductionnl/zuiddrecht` is de officiële Nextcloud-image met Thematiq en Launchpad, al geïnstalleerd en gevuld. `ghcr.io/conductionnl/zuiddrecht-db` is PostgreSQL met de bijbehorende database. Er wordt bij het starten dus niets gedownload of geïnstalleerd.
+De demo bestaat uit twee eigen images en de officiële image van OpenProject. `ghcr.io/conductionnl/zuiddrecht` is de officiële Nextcloud-image met Thematiq, Launchpad en de OpenProject-app, al geïnstalleerd en gevuld. `ghcr.io/conductionnl/zuiddrecht-db` is PostgreSQL met twee databases: die van Nextcloud en die van OpenProject. Er wordt bij het starten dus niets gedownload of geïnstalleerd.
 
-Die installatie maakt [`snapshot/build.sh`](snapshot/build.sh). Het script start Nextcloud één keer met een lege database en draait [`snapshot/seed.sh`](snapshot/seed.sh). Dat zet de apps aan, kiest het thema en laadt de demo. Het resultaat is een SQL-dump en de map met gegevens. Die werken op elke processor, dus dezelfde snapshot dient amd64 en arm64.
+Die installatie maakt [`snapshot/build.sh`](snapshot/build.sh). Het script start Nextcloud en OpenProject één keer met een lege database. [`snapshot/seed.sh`](snapshot/seed.sh) zet de apps aan, kiest het thema en laadt de demo. Daarna vult [`snapshot/openproject`](snapshot/openproject) OpenProject met dezelfde gebruikers en een project, koppelt de twee programma's en verbindt elke medewerker alvast met OpenProject. Het resultaat is een SQL-dump en de map met gegevens. Die werken op elke processor, dus dezelfde snapshot dient amd64 en arm64.
+
+OpenProject deelt het netwerk van de Nextcloud-container. Daardoor bereiken de twee elkaar op dezelfde adressen als uw browser, ook op `localhost`. De werkpakketten in de demo krijgen bij de eerste start datums vanaf vandaag.
 
 De versies van de apps staan in de [`Dockerfile`](Dockerfile). Een wijziging op `main` bouwt en publiceert nieuwe images. Wilt u zelf bouwen:
 

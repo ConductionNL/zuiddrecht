@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Starts the pre-installed demo. On the first start of a container it gives the
-# instance its own secret and applies the passwords and language from the
-# environment. Then it runs cron and Apache.
+# instance its own secret and applies the passwords, language and addresses
+# from the environment. Then it runs cron and Apache.
 set -eu
 
 cd /usr/src/nextcloud
@@ -19,6 +19,12 @@ if [ ! -f config/secret.config.php ]; then
     chmod 0640 config/secret.config.php
 fi
 
+# OpenProject shares this container's network and calls Nextcloud on the
+# port the browser uses, so Apache listens there too.
+if [ -n "${NEXTCLOUD_PORT:-}" ] && [ "$NEXTCLOUD_PORT" != 80 ]; then
+    echo "Listen $NEXTCLOUD_PORT" > /etc/apache2/conf-enabled/zuiddrecht-port.conf
+fi
+
 if [ ! -f data/.first-start-done ]; then
     if [ -n "${ADMIN_PASSWORD:-}" ] && [ "$ADMIN_PASSWORD" != admin ]; then
         OC_PASS="$ADMIN_PASSWORD" occ user:resetpassword --password-from-env admin
@@ -28,9 +34,13 @@ if [ ! -f data/.first-start-done ]; then
             OC_PASS="$DEMO_PASSWORD" occ user:resetpassword --password-from-env "$user"
         done
     fi
-    if [ "${DEMO_LANGUAGE:-nl}" != nl ]; then
+    if [ "${DEMO_LANGUAGE:-en}" != en ]; then
         occ config:system:set default_language --value="$DEMO_LANGUAGE"
         occ launchpad:demo:load --lang="$DEMO_LANGUAGE"
+    fi
+    if [ -d custom_apps/integration_openproject ]; then
+        setpriv --reuid=www-data --regid=www-data --init-groups php /zuiddrecht-first-start.php \
+            || echo "OpenProject settings not applied; is the database up?" >&2
     fi
     touch data/.first-start-done
 fi

@@ -1,8 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Conduction B.V.
 # SPDX-License-Identifier: EUPL-1.2
 #
-# Nextcloud with thematiq and launchpad, installed and seeded at build time so
-# a demo starts in seconds. Run snapshot/build.sh first: it installs the demo
+# Nextcloud with thematiq, launchpad and the OpenProject integration, installed
+# and seeded at build time so a demo starts in seconds. Run snapshot/build.sh first: it installs the demo
 # once from the `apps` stage and writes the result to snapshot/out.
 #
 #   docker build --target db -t ghcr.io/conductionnl/zuiddrecht-db .
@@ -14,21 +14,25 @@ FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 
 ARG THEMATIQ_VERSION=1.2.49-unstable.20261127105728
 ARG LAUNCHPAD_VERSION=1.1.25-unstable.20261127151102
+ARG INTEGRATION_OPENPROJECT_VERSION=3.3.0
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
     curl -fsSL "https://github.com/ConductionNL/thematiq/releases/download/v${THEMATIQ_VERSION}/thematiq-${THEMATIQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/launchpad/releases/download/v${LAUNCHPAD_VERSION}/launchpad-${LAUNCHPAD_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/nextcloud/integration_openproject/releases/download/v${INTEGRATION_OPENPROJECT_VERSION}/integration_openproject-${INTEGRATION_OPENPROJECT_VERSION}.tar.gz" | tar -xz; \
     test -f launchpad/data/demo-seed/zuiddrecht-boards.json; \
     test -f thematiq/css/tokens/zuiddrecht.css; \
     chown -R www-data:www-data /usr/src/nextcloud/custom_apps; \
     chown www-data:www-data /usr/src/nextcloud/config /usr/src/nextcloud/data /usr/src/nextcloud/.htaccess; \
     sed -i 's#/var/www/html#/usr/src/nextcloud#' \
-        /etc/apache2/sites-available/000-default.conf /var/spool/cron/crontabs/www-data
+        /etc/apache2/sites-available/000-default.conf /var/spool/cron/crontabs/www-data; \
+    sed -i 's#<VirtualHost \*:80>#<VirtualHost *:*>#' /etc/apache2/sites-available/000-default.conf
 
 COPY image/apache.conf /etc/apache2/conf-enabled/zuiddrecht.conf
 COPY image/zuiddrecht.config.php /usr/src/nextcloud/config/
 COPY --chmod=0755 image/entrypoint.sh /zuiddrecht-entrypoint.sh
+COPY image/first-start.php /zuiddrecht-first-start.php
 
 WORKDIR /usr/src/nextcloud
 ENTRYPOINT ["/zuiddrecht-entrypoint.sh"]
@@ -38,9 +42,10 @@ LABEL org.opencontainers.image.source="https://github.com/ConductionNL/zuiddrech
       org.opencontainers.image.licenses="EUPL-1.2"
 
 # The database with the demo restored into a data directory outside the
-# image's volume, so a new container starts on it at once. Restoring per
+# image's volume, so a new container starts on it at once. It holds two
+# databases: nextcloud and openproject. Restoring per
 # architecture keeps the data directory native to each platform.
-FROM postgres:16-alpine AS db
+FROM postgres:17-alpine AS db
 
 ENV PGDATA=/var/lib/postgresql/seed
 
@@ -65,4 +70,4 @@ COPY --chown=www-data:www-data snapshot/out/data/ /usr/src/nextcloud/data/
 COPY --chown=www-data:www-data snapshot/out/.htaccess /usr/src/nextcloud/.htaccess
 RUN rm /usr/src/nextcloud/config/CAN_INSTALL
 
-LABEL org.opencontainers.image.description="Nextcloud demo environment of the fictitious municipality Zuiddrecht, with thematiq and launchpad"
+LABEL org.opencontainers.image.description="Nextcloud demo environment of the fictitious municipality Zuiddrecht, with thematiq, launchpad and OpenProject"

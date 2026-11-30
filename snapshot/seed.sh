@@ -18,25 +18,27 @@ occ maintenance:install -n \
 
 occ app:enable thematiq
 occ app:enable launchpad
+occ app:enable integration_openproject
 occ app:disable firstrunwizard
 occ background:cron
 
-occ config:system:set default_language --value=nl
-occ config:system:set default_locale --value=nl_NL
+# English by default; every user can switch to Dutch in their personal settings.
+occ config:system:set default_language --value=en
+occ config:system:set default_locale --value=en_GB
 occ config:system:set default_phone_region --value=NL
 occ config:system:set defaultapp --value=launchpad
 
 occ thematiq:theme:set zuiddrecht --sync-core
 
 # Demo users, groups and the boards of identity.conduction.nl/screens.
-occ launchpad:demo:load --retire-showcases --lang=nl
+occ launchpad:demo:load --retire-showcases --lang=en
 
 # Values encrypted with the instance secret would be unreadable once the
 # container picks its own secret; the notifications app recreates these.
 occ config:app:delete notifications webpush_vapid_pubkey
 occ config:app:delete notifications webpush_vapid_privkey
 
-occ maintenance:update:htaccess
+# OpenProject runs next to Nextcloud on localhost, which Nextcloud otherwise refuses to call.
+occ config:system:set allow_local_remote_servers --value=true --type=boolean
 
-# The running stack reaches the database by its service name.
-occ config:system:set dbhost --value=db
+occ maintenance:update:htaccess

@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Gemeente Zuiddrecht demo: docker compose up -d, then open http://localhost:8080
+# OpenProject runs next to it on http://localhost:8081.
 #
-# Both images carry the installed demo, so nothing installs at start. The
-# demo lives in the containers: `docker compose down` throws it away and the
-# next `up` starts clean.
+# The images carry the installed demo, so nothing installs at start. The demo
+# lives in the containers: `docker compose down` throws it away and the next
+# `up` starts clean.
 
 name: zuiddrecht
 
@@ -31,18 +32,55 @@ services:
         condition: service_healthy
       redis:
         condition: service_started
+    # OpenProject shares this network namespace, so the ports of both are here.
     ports:
       - "${PORT:-8080}:80"
+      - "${OPENPROJECT_PORT:-8081}:${OPENPROJECT_PORT:-8081}"
     environment:
       REDIS_HOST: redis
       NEXTCLOUD_TRUSTED_DOMAINS: ${TRUSTED_DOMAINS:-localhost 127.0.0.1}
+      NEXTCLOUD_PORT: ${PORT:-8080}
+      NEXTCLOUD_URL: ${NEXTCLOUD_URL:-http://localhost:${PORT:-8080}}
+      OPENPROJECT_URL: ${OPENPROJECT_URL:-http://localhost:${OPENPROJECT_PORT:-8081}}
       OVERWRITEPROTOCOL: ${OVERWRITE_PROTOCOL:-}
       OVERWRITECLIURL: ${OVERWRITE_CLI_URL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
-      DEMO_LANGUAGE: ${DEMO_LANGUAGE:-nl}
+      DEMO_LANGUAGE: ${DEMO_LANGUAGE:-en}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost/status.php | grep -q '\"installed\":true'"]
       interval: 30s
       start_period: 180s
       start_interval: 1s
+
+  # The official OpenProject image on the database baked into zuiddrecht-db.
+  # It reaches Nextcloud, and Nextcloud reaches it, on the addresses a browser
+  # uses, because the two share one network namespace.
+  openproject:
+    image: openproject/openproject:17.9.8-slim
+    restart: unless-stopped
+    network_mode: service:nextcloud
+    depends_on:
+      db:
+        condition: service_healthy
+      nextcloud:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://openproject:zuiddrecht@db/openproject
+      PORT: ${OPENPROJECT_PORT:-8081}
+      OPENPROJECT_HOST__NAME: ${OPENPROJECT_HOST:-localhost:${OPENPROJECT_PORT:-8081}}
+      OPENPROJECT_HTTPS: ${OPENPROJECT_HTTPS:-false}
+      OPENPROJECT_DEFAULT__LANGUAGE: en
+      OPENPROJECT_SSRF__PROTECTION__IP__ALLOWLIST: 127.0.0.1/32,::1/128
+      OPENPROJECT_WEB__WORKERS: "0"
+      OPENPROJECT_SECRET: ${OPENPROJECT_SECRET:-}
+    # A secret of its own per container, unless OPENPROJECT_SECRET pins one.
+    command:
+      - bash
+      - -c
+      - export SECRET_KEY_BASE="$${OPENPROJECT_SECRET:-$$(head -c 48 /dev/urandom | od -An -tx1 | tr -d ' \n')}"; exec ./docker/prod/web
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:$${PORT}/health_checks/default"]
+      interval: 30s
+      start_period: 300s
+      start_interval: 2s
