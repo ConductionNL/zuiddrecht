@@ -7,6 +7,9 @@ De omgeving bevat:
 - **Nextcloud 34**, de werkplek zelf.
 - **[Thematiq](https://github.com/ConductionNL/thematiq)**, met het thema Zuiddrecht: kleuren, lettertype, logo en de driekleurige streep.
 - **[Launchpad](https://github.com/ConductionNL/launchpad)**, de startpagina. Elke medewerker landt op een eigen dashboard.
+- **[OpenRegister](https://github.com/ConductionNL/openregister)**, de registers waarin de apps hieronder hun gegevens bewaren.
+- **[dossiq](https://github.com/ConductionNL/dossiq)**, voor zaakgericht werken: vergunningen, klachten, meldingen en subsidies.
+- **[pipelinq](https://github.com/ConductionNL/pipelinq)**, voor klantcontact: klanten, contactpersonen en leads.
 - **[OpenProject](https://www.openproject.org/)**, voor projecten en werkpakketten. Het is gekoppeld aan Nextcloud met de officiële app [OpenProject Integration](https://apps.nextcloud.com/apps/integration_openproject). De werkpakketten op de dashboards komen daaruit.
 
 De demo start in het Engels. Elke medewerker kan zelf naar het Nederlands overstappen, zie [Taal](#taal).
@@ -27,7 +30,7 @@ Wij kozen voor een dashboard in Nextcloud zelf. Drie redenen:
 
 - Een computer met Windows, macOS of Linux. Apple Silicon (M1 en later) werkt ook.
 - [Docker Desktop](https://docs.docker.com/get-docker/), of Docker Engine met de Compose-plugin.
-- Ongeveer 5 GB vrije schijfruimte en 2 GB vrij geheugen. Gemeten: de images zijn samen 3,1 GB, de draaiende demo gebruikt ongeveer 800 MB. OpenProject neemt daarvan 600 MB.
+- Ongeveer 6 GB vrije schijfruimte en 2 GB vrij geheugen. Gemeten: de images zijn samen 3,9 GB, de draaiende demo gebruikt ongeveer 900 MB. OpenProject neemt daarvan 700 MB.
 - Poort 8080 en 8081 vrij. Is een ervan bezet, kies dan een andere poort (zie stap 3).
 - Internet voor de eerste download.
 
@@ -58,7 +61,7 @@ Heeft u geen Git, download dan de [zip](https://github.com/ConductionNL/zuiddrec
 docker compose up -d
 ```
 
-De eerste keer downloadt Docker ongeveer 1,5 GB. Dat duurt een paar minuten. Daarna start de werkplek binnen enkele seconden. De images bevatten een Nextcloud die al is geïnstalleerd, met thema en demo erin. OpenProject heeft meer tijd nodig: gemeten tussen anderhalve en vijf minuten, afhankelijk van hoe druk uw computer is. Tot die tijd tonen de widgets met werkpakketten nog niets.
+De eerste keer downloadt Docker ongeveer 2 GB. Dat duurt een paar minuten. Daarna start de werkplek binnen enkele seconden. De images bevatten een Nextcloud die al is geïnstalleerd, met thema en demo erin. OpenProject heeft meer tijd nodig: gemeten tussen een en vijf minuten, afhankelijk van hoe druk uw computer is. Tot die tijd tonen de widgets met werkpakketten nog niets.
 
 Is poort 8080 of 8081 bezet? Start dan op andere poorten:
 
@@ -106,13 +109,15 @@ Alle demo-medewerkers hebben het wachtwoord `Zuiddrecht-demo-2026!`.
 
 | Gebruiker | Wie | Wat u ziet |
 |---|---|---|
-| `pieter` | Pieter Jansen, vergunningen | Vandaag, Mijn werkplek, Intranet, Team Vergunningen, Managementinformatie |
+| `pieter` | Pieter Jansen, vergunningen | Vandaag, Mijn werkplek, Intranet, Team Vergunningen, Managementinformatie. In dossiq drie vergunningzaken, in pipelinq de klanten en leads |
 | `marieke` | Marieke Jansen, teamleider vergunningen | Beheert het dashboard van Team Vergunningen |
 | `sanne` | Sanne de Vries, vergunningen | Team Vergunningen, mag widgets toevoegen |
 | `hanneke` | Hanneke Visser, directie | Managementinformatie |
 | `communicatie` | Team Communicatie | Beheert het Intranet Zuiddrecht |
 | `beheer` | Functioneel beheerder | De beheerpagina's |
 | `nieuw` | Noor Nieuw, net in dienst | Het eerste bezoek, nog zonder dashboard |
+
+De zaken in dossiq en de klanten en leads in pipelinq zijn de voorbeeldgegevens die die apps zelf meeleveren. Pieter, Marieke, Sanne, Thomas, Yasmina en Hanneke hebben elk een paar zaken. Pieter, Marieke en Sanne zien in pipelinq alle klanten en leads.
 
 Dezelfde gebruikers bestaan in OpenProject. Pieter, Marieke, Sanne en Hanneke hebben daar werkpakketten.
 
@@ -191,7 +196,7 @@ Elke kopie van de images bevat dezelfde installatie. Een paar waarden zijn daard
 | `Access through untrusted domain` | U opent de werkplek via een adres dat niet in `TRUSTED_DOMAINS` staat. Voeg het toe en begin opnieuw. |
 | Een witte pagina na het inloggen | De eerste pagina na het starten kan een halve minuut laden. Wacht even en ververs. |
 | Het weerbericht laadt niet | De werkplek heeft geen internettoegang. De rest werkt gewoon. |
-| Widgets met zaken blijven leeg | Die komen uit apps die niet in deze demo zitten. Dat is verwacht. |
+| Widgets met zaken blijven leeg | Alleen de medewerker aan wie een zaak is toegewezen ziet die zaak. Log in als `pieter` om zaken te zien. |
 | Werkpakketten blijven leeg | OpenProject start nog. Kijk met `docker compose ps` of `openproject` al `healthy` is. |
 | `openproject` blijft `starting` | OpenProject heeft ongeveer 1 GB geheugen nodig. Geef Docker Desktop meer geheugen. |
 
@@ -199,7 +204,7 @@ Logboeken bekijkt u met `docker compose logs nextcloud` of `docker compose logs 
 
 ## Hoe het werkt
 
-De demo bestaat uit twee eigen images en de officiële image van OpenProject. `ghcr.io/conductionnl/zuiddrecht` is de officiële Nextcloud-image met Thematiq, Launchpad en de OpenProject-app, al geïnstalleerd en gevuld. `ghcr.io/conductionnl/zuiddrecht-db` is PostgreSQL met twee databases: die van Nextcloud en die van OpenProject. Er wordt bij het starten dus niets gedownload of geïnstalleerd.
+De demo bestaat uit twee eigen images en de officiële image van OpenProject. `ghcr.io/conductionnl/zuiddrecht` is de officiële Nextcloud-image met Thematiq, Launchpad, OpenRegister, dossiq, pipelinq en de OpenProject-app, al geïnstalleerd en gevuld. `ghcr.io/conductionnl/zuiddrecht-db` is PostgreSQL met twee databases: die van Nextcloud en die van OpenProject. Er wordt bij het starten dus niets gedownload of geïnstalleerd.
 
 Die installatie maakt [`snapshot/build.sh`](snapshot/build.sh). Het script start Nextcloud en OpenProject één keer met een lege database. [`snapshot/seed.sh`](snapshot/seed.sh) zet de apps aan, kiest het thema en laadt de demo. Daarna vult [`snapshot/openproject`](snapshot/openproject) OpenProject met dezelfde gebruikers en een project, koppelt de twee programma's en verbindt elke medewerker alvast met OpenProject. Het resultaat is een SQL-dump en de map met gegevens. Die werken op elke processor, dus dezelfde snapshot dient amd64 en arm64.
 

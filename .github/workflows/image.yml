@@ -45,12 +45,22 @@ jobs:
       - name: Theme, apps and demo seed are in place
         run: |
           occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
-          occ app:list --enabled | grep -E '^\s+- (thematiq|launchpad|integration_openproject):'
+          for app in thematiq launchpad integration_openproject openregister dossiq pipelinq; do
+              occ app:list --enabled | grep -E "^\s+- $app:"
+          done
           occ config:app:get thematiq token_set | grep -x zuiddrecht
           occ user:info pieter
           curl -fs http://localhost:8080/login | grep -qi zuiddrecht
           curl -fs -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
               http://localhost:8080/ocs/v2.php/cloud/user > /dev/null
+
+      - name: Pieter reads his cases and the customer contacts
+        run: |
+          for path in dossiq/case pipelinq/lead; do
+              curl -fs -u 'pieter:Zuiddrecht-demo-2026!' \
+                  "http://localhost:8080/index.php/apps/openregister/api/objects/$path?_limit=1" \
+                  | grep -q '"total":[1-9]'
+          done
 
       - name: OpenProject runs and Nextcloud reads pieter's work packages from it
         run: |
