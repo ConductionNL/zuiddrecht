@@ -10,6 +10,7 @@ De omgeving bevat:
 - **[OpenRegister](https://github.com/ConductionNL/openregister)**, de registers waarin de apps hieronder hun gegevens bewaren.
 - **[dossiq](https://github.com/ConductionNL/dossiq)**, voor zaakgericht werken: vergunningen, klachten, meldingen en subsidies.
 - **[pipelinq](https://github.com/ConductionNL/pipelinq)**, voor klantcontact: klanten, contactpersonen en leads.
+- **[Keycloak](https://www.keycloak.org/)**, waar de demo-medewerkers wonen. Nextcloud logt via Keycloak in met OpenID Connect.
 - **[OpenProject](https://www.openproject.org/)**, voor projecten en werkpakketten. Het is gekoppeld aan Nextcloud met de officiële app [OpenProject Integration](https://apps.nextcloud.com/apps/integration_openproject). De werkpakketten op de dashboards komen daaruit.
 
 De demo start in het Engels. Elke medewerker kan zelf naar het Nederlands overstappen, zie [Taal](#taal).
@@ -30,8 +31,8 @@ Wij kozen voor een dashboard in Nextcloud zelf. Drie redenen:
 
 - Een computer met Windows, macOS of Linux. Apple Silicon (M1 en later) werkt ook.
 - [Docker Desktop](https://docs.docker.com/get-docker/), of Docker Engine met de Compose-plugin.
-- Ongeveer 6 GB vrije schijfruimte en 2 GB vrij geheugen. Gemeten: de images zijn samen 3,9 GB, de draaiende demo gebruikt ongeveer 900 MB. OpenProject neemt daarvan 700 MB.
-- Poort 8080 en 8081 vrij. Is een ervan bezet, kies dan een andere poort (zie stap 3).
+- Ongeveer 7 GB vrije schijfruimte en 3 GB vrij geheugen. Gemeten: de images zijn samen 4,4 GB, de draaiende demo gebruikt ongeveer 1,4 GB. OpenProject en Keycloak nemen daarvan elk ongeveer 600 MB.
+- Poort 8080, 8081 en 8082 vrij. Is een ervan bezet, kies dan een andere poort (zie stap 3).
 - Internet voor de eerste download.
 
 ## Stap voor stap
@@ -61,15 +62,15 @@ Heeft u geen Git, download dan de [zip](https://github.com/ConductionNL/zuiddrec
 docker compose up -d
 ```
 
-De eerste keer downloadt Docker ongeveer 2 GB. Dat duurt een paar minuten. Daarna start de werkplek binnen enkele seconden. De images bevatten een Nextcloud die al is geïnstalleerd, met thema en demo erin. OpenProject heeft meer tijd nodig: gemeten tussen een en vijf minuten, afhankelijk van hoe druk uw computer is. Tot die tijd tonen de widgets met werkpakketten nog niets.
+De eerste keer downloadt Docker ongeveer 2,5 GB. Dat duurt een paar minuten. Daarna start de werkplek binnen enkele seconden. De images bevatten een Nextcloud die al is geïnstalleerd, met thema en demo erin. OpenProject en Keycloak hebben meer tijd nodig: gemeten tussen een en vijf minuten, afhankelijk van hoe druk uw computer is. Tot die tijd tonen de widgets met werkpakketten nog niets en werkt inloggen via Keycloak nog niet.
 
-Is poort 8080 of 8081 bezet? Start dan op andere poorten:
+Is poort 8080, 8081 of 8082 bezet? Start dan op andere poorten:
 
 ```bash
-PORT=8090 OPENPROJECT_PORT=8091 docker compose up -d
+PORT=8090 OPENPROJECT_PORT=8091 KEYCLOAK_PORT=8092 docker compose up -d
 ```
 
-Op Windows in PowerShell maakt u eerst een bestand `.env` met de regels `PORT=8090` en `OPENPROJECT_PORT=8091`, en start dan gewoon met `docker compose up -d`.
+Op Windows in PowerShell maakt u eerst een bestand `.env` met de regels `PORT=8090`, `OPENPROJECT_PORT=8091` en `KEYCLOAK_PORT=8092`, en start dan gewoon met `docker compose up -d`.
 
 ### 4. Controleer of het draait
 
@@ -77,15 +78,17 @@ Op Windows in PowerShell maakt u eerst een bestand `.env` met de regels `PORT=80
 docker compose ps
 ```
 
-Bij `nextcloud` en `db` staat `healthy`. Staat er `starting`, wacht dan een paar seconden. Bij `openproject` duurt dat enkele minuten.
+Bij `nextcloud` en `db` staat `healthy`. Staat er `starting`, wacht dan een paar seconden. Bij `openproject` en `keycloak` duurt dat enkele minuten.
 
 ### 5. Log in
 
-Open <http://localhost:8080> (of uw eigen poort) en log in als `pieter` met wachtwoord `Zuiddrecht-demo-2026!`. U landt op het dashboard Today.
+Open <http://localhost:8080> (of uw eigen poort) en log in als `pieter` met wachtwoord `Zuiddrecht-demo-2026!`. Dat kan op twee manieren: typ de gebruikersnaam en het wachtwoord op de inlogpagina, of klik op **Sign in with your municipal account** (in het Nederlands: **Inloggen met uw gemeenteaccount**) en log in bij Keycloak. Beide brengen u in hetzelfde account. Keycloak kent dezelfde gebruikers, en Nextcloud koppelt ze op de gebruikersnaam. U landt op het dashboard Today.
 
 De eerste pagina na het starten laadt soms een halve minuut. Daarna gaat het vlot.
 
-OpenProject staat op <http://localhost:8081>. U logt daar in met dezelfde gebruiker en hetzelfde wachtwoord. Pieter vindt er het project Gemeente Zuiddrecht met zijn werkpakketten. In Nextcloud ziet hij die op het dashboard, in de widget van OpenProject en in de zoekfunctie.
+OpenProject staat op <http://localhost:8081>. U logt daar in met dezelfde gebruiker en hetzelfde wachtwoord. OpenProject logt niet via Keycloak in: in de gratis Community-versie werkt OpenID Connect alleen met een Enterprise-licentie. Het wachtwoord is daarom in beide gelijk.
+
+Keycloak zelf beheert u op <http://localhost:8082/admin>, gebruiker `admin`, wachtwoord `admin`. Pieter vindt er het project Gemeente Zuiddrecht met zijn werkpakketten. In Nextcloud ziet hij die op het dashboard, in de widget van OpenProject en in de zoekfunctie.
 
 ## Taal
 
@@ -141,6 +144,7 @@ Kopieer `.env.example` naar `.env` en pas aan wat u wilt. Zonder `.env` gelden d
 |---|---|---|
 | `PORT` | `8080` | Poort van Nextcloud op uw computer |
 | `OPENPROJECT_PORT` | `8081` | Poort van OpenProject op uw computer |
+| `KEYCLOAK_PORT` | `8082` | Poort van Keycloak op uw computer |
 | `ADMIN_PASSWORD` | `admin` | Wachtwoord van de beheerder, in Nextcloud en OpenProject |
 | `DEMO_PASSWORD` | leeg | Ander wachtwoord voor de demo-medewerkers, in Nextcloud en OpenProject |
 | `DEMO_LANGUAGE` | `en` | Standaardtaal voor wie zelf geen taal kiest: `en` of `nl` |
@@ -185,9 +189,11 @@ NEXTCLOUD_URL=https://zuiddrecht.example.nl
 OPENPROJECT_URL=https://openproject.zuiddrecht.example.nl
 OPENPROJECT_HOST=openproject.zuiddrecht.example.nl
 OPENPROJECT_HTTPS=true
+KEYCLOAK_URL=https://login.zuiddrecht.example.nl
+KEYCLOAK_CLIENT_SECRET=een-eigen-lang-geheim
 ```
 
-De proxy stuurt het eerste domein naar poort `PORT` en het tweede naar `OPENPROJECT_PORT`. Nextcloud en OpenProject roepen elkaar aan op deze adressen. De server moet die domeinen dus zelf ook kunnen bereiken. De eerste start zet de nieuwe adressen in beide programma's.
+De proxy stuurt het eerste domein naar poort `PORT`, het tweede naar `OPENPROJECT_PORT` en het derde naar `KEYCLOAK_PORT`. Nextcloud en OpenProject roepen elkaar aan op deze adressen. De server moet die domeinen dus zelf ook kunnen bereiken. De eerste start zet de nieuwe adressen in beide programma's.
 
 Kies dan ook een eigen `ADMIN_PASSWORD` en `DEMO_PASSWORD`.
 
@@ -207,8 +213,9 @@ Elke kopie van de images bevat dezelfde installatie. Een paar waarden zijn daard
 | Widgets met zaken blijven leeg | Alleen de medewerker aan wie een zaak is toegewezen ziet die zaak. Log in als `pieter` om zaken te zien. |
 | Werkpakketten blijven leeg | OpenProject start nog. Kijk met `docker compose ps` of `openproject` al `healthy` is. |
 | `openproject` blijft `starting` | OpenProject heeft ongeveer 1 GB geheugen nodig. Geef Docker Desktop meer geheugen. |
+| **Sign in with your municipal account** geeft een foutmelding | Keycloak start nog. Kijk met `docker compose ps` of `keycloak` al `healthy` is. |
 
-Logboeken bekijkt u met `docker compose logs nextcloud` of `docker compose logs openproject`.
+Logboeken bekijkt u met `docker compose logs nextcloud`, `docker compose logs openproject` of `docker compose logs keycloak`.
 
 ## Hoe het werkt
 
@@ -217,6 +224,8 @@ De demo bestaat uit twee eigen images en de officiële image van OpenProject. `g
 Die installatie maakt [`snapshot/build.sh`](snapshot/build.sh). Het script start Nextcloud en OpenProject één keer met een lege database. [`snapshot/seed.sh`](snapshot/seed.sh) zet de apps aan, kiest het thema en laadt de demo. Daarna vult [`snapshot/openproject`](snapshot/openproject) OpenProject met dezelfde gebruikers en een project, koppelt de twee programma's en verbindt elke medewerker alvast met OpenProject. Het resultaat is een SQL-dump en de map met gegevens. Die werken op elke processor, dus dezelfde snapshot dient amd64 en arm64.
 
 OpenProject deelt het netwerk van de Nextcloud-container. Daardoor bereiken de twee elkaar op dezelfde adressen als uw browser, ook op `localhost`. De werkpakketten in de demo krijgen bij de eerste start datums vanaf vandaag.
+
+Keycloak leest bij het starten [`keycloak/zuiddrecht-realm.json`](keycloak/zuiddrecht-realm.json). Dat bestand bevat dezelfde medewerkers als de demo van Launchpad. Bij de eerste start meldt Nextcloud Keycloak aan als OpenID Connect-provider.
 
 De versies van de apps staan in de [`Dockerfile`](Dockerfile). Een wijziging op `main` bouwt en publiceert nieuwe images. Wilt u zelf bouwen:
 

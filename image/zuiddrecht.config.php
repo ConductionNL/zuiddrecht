@@ -6,4 +6,7 @@
 // the environment instead of from the install.
 $CONFIG = [
 	'trusted_domains' => array_values(array_filter(explode(' ', getenv('NEXTCLOUD_TRUSTED_DOMAINS') ?: 'localhost 127.0.0.1'))),
+	'user_oidc' => [
+		'login_label' => 'Log in with {name}',
+	],
 ];

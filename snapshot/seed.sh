@@ -19,6 +19,7 @@ occ maintenance:install -n \
 occ app:enable thematiq
 occ app:enable launchpad
 occ app:enable integration_openproject
+occ app:enable user_oidc
 # Case management and customer contact, both on OpenRegister. Enabled before
 # the demo boards load, so their widgets and tiles are placed.
 occ app:enable openregister
@@ -52,5 +53,8 @@ done
 
 # OpenProject runs next to Nextcloud on localhost, which Nextcloud otherwise refuses to call.
 occ config:system:set allow_local_remote_servers --value=true --type=boolean
+# Keycloak runs on plain http on localhost. The provider itself is registered
+# on the first start: user_oidc encrypts its client secret with the instance secret.
+occ config:app:set user_oidc allow_insecure_http --value=1 --type=boolean --lazy
 
 occ maintenance:update:htaccess

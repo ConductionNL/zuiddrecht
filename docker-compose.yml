@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Gemeente Zuiddrecht demo: docker compose up -d, then open http://localhost:8080
-# OpenProject runs next to it on http://localhost:8081.
+# OpenProject runs next to it on http://localhost:8081, Keycloak on :8082.
 #
 # The images carry the installed demo, so nothing installs at start. The demo
 # lives in the containers: `docker compose down` throws it away and the next
@@ -47,6 +47,9 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
       DEMO_LANGUAGE: ${DEMO_LANGUAGE:-en}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      OIDC_DISCOVERY_URI: http://keycloak:8080/realms/zuiddrecht/.well-known/openid-configuration
+      OIDC_CLIENT_ID: nextcloud
+      OIDC_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-zuiddrecht-nextcloud-secret}
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost/status.php | grep -q '\"installed\":true'"]
       interval: 30s
@@ -83,4 +86,33 @@ services:
       test: ["CMD-SHELL", "curl -fs http://localhost:$${PORT}/health_checks/default"]
       interval: 30s
       start_period: 300s
+      start_interval: 2s
+
+  # Keycloak holds the demo users, and Nextcloud logs in through it with OpenID
+  # Connect. Browsers reach it on localhost, Nextcloud on the Docker network:
+  # the backchannel follows the address a request came in on. The realm is
+  # imported at start, from keycloak/zuiddrecht-realm.json.
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_TAG:-26.8.2}
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    ports:
+      - "${KEYCLOAK_PORT:-8082}:8080"
+    environment:
+      KC_HOSTNAME: ${KEYCLOAK_URL:-http://localhost:${KEYCLOAK_PORT:-8082}}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      JAVA_OPTS_KC_HEAP: -Xms64m -Xmx256m
+      KEYCLOAK_DEMO_PASSWORD: ${DEMO_PASSWORD:-Zuiddrecht-demo-2026!}
+      KEYCLOAK_NEXTCLOUD_SECRET: ${KEYCLOAK_CLIENT_SECRET:-zuiddrecht-nextcloud-secret}
+      NEXTCLOUD_URL: ${NEXTCLOUD_URL:-http://localhost:${PORT:-8080}}
+    volumes:
+      - ./keycloak/zuiddrecht-realm.json:/opt/keycloak/data/import/zuiddrecht-realm.json:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 30s
+      start_period: 180s
       start_interval: 2s

@@ -3,8 +3,8 @@
 # SPDX-License-Identifier: EUPL-1.2
 #
 # Starts the pre-installed demo. On the first start of a container it gives the
-# instance its own secret and applies the passwords, language and addresses
-# from the environment. Then it runs cron and Apache.
+# instance its own secret, applies the passwords, language and addresses from
+# the environment and registers Keycloak as the OpenID Connect provider. Then it runs cron and Apache.
 set -eu
 
 cd /usr/src/nextcloud
@@ -36,6 +36,17 @@ if [ ! -f data/.first-start-done ]; then
     fi
     if [ "${DEMO_LANGUAGE:-en}" != en ]; then
         occ config:system:set default_language --value="$DEMO_LANGUAGE"
+    fi
+    if [ -n "${OIDC_DISCOVERY_URI:-}" ]; then
+        occ user_oidc:provider Keycloak \
+            --clientid="${OIDC_CLIENT_ID:-nextcloud}" \
+            --clientsecret-env=OIDC_CLIENT_SECRET \
+            --discoveryuri="$OIDC_DISCOVERY_URI" \
+            --scope="openid email profile" \
+            --unique-uid=0 \
+            --mapping-uid=preferred_username \
+            --mapping-display-name=name \
+            --mapping-email=email
     fi
     if [ -d custom_apps/integration_openproject ]; then
         setpriv --reuid=www-data --regid=www-data --init-groups php /zuiddrecht-first-start.php \
