@@ -35,8 +35,9 @@ occ config:system:set defaultapp --value=launchpad
 
 occ thematiq:theme:set zuiddrecht --sync-core
 
-# Demo users, groups and the boards of identity.conduction.nl/screens.
-occ launchpad:demo:load --retire-showcases --lang=en
+# Demo users, groups and the boards of identity.conduction.nl/screens, in
+# every language the seed ships: each user reads them in their own language.
+occ launchpad:demo:load --retire-showcases
 
 # The demo cases and customer contacts the apps ship. The cases go to the
 # Zuiddrecht team in build.sh; the permits team works the customer side too.

@@ -36,7 +36,6 @@ if [ ! -f data/.first-start-done ]; then
     fi
     if [ "${DEMO_LANGUAGE:-en}" != en ]; then
         occ config:system:set default_language --value="$DEMO_LANGUAGE"
-        occ launchpad:demo:load --lang="$DEMO_LANGUAGE"
     fi
     if [ -d custom_apps/integration_openproject ]; then
         setpriv --reuid=www-data --regid=www-data --init-groups php /zuiddrecht-first-start.php \
