@@ -52,11 +52,11 @@ ENV PGDATA=/var/lib/postgresql/seed
 COPY snapshot/out/db.sql /tmp/db.sql
 RUN set -eux; \
     install -d -o postgres -g postgres -m 0700 "$PGDATA"; \
-    su-exec postgres initdb --username=nextcloud --auth-local=trust --auth-host=scram-sha-256 >/dev/null; \
+    gosu postgres initdb --username=nextcloud --auth-local=trust --auth-host=scram-sha-256 >/dev/null; \
     echo 'host all all all scram-sha-256' >> "$PGDATA/pg_hba.conf"; \
-    su-exec postgres pg_ctl -w -o "-c listen_addresses=''" start; \
-    su-exec postgres psql -q -v ON_ERROR_STOP=1 -U nextcloud -d postgres -f /tmp/db.sql >/dev/null; \
-    su-exec postgres pg_ctl -w -m fast stop; \
+    gosu postgres pg_ctl -w -o "-c listen_addresses=''" start; \
+    gosu postgres psql -q -v ON_ERROR_STOP=1 -U nextcloud -d postgres -f /tmp/db.sql >/dev/null; \
+    gosu postgres pg_ctl -w -m fast stop; \
     rm /tmp/db.sql
 
 LABEL org.opencontainers.image.source="https://github.com/ConductionNL/zuiddrecht" \

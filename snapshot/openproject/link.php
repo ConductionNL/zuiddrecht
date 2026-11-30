@@ -11,7 +11,7 @@
 
 [, $nextcloud, $openproject, $apiKey] = $argv;
 
-function call(string $method, string $url, array $body, string $credentials): array {
+function call(string $method, string $url, array $body, string $credentials, int $tries = 1): array {
 	$curl = curl_init($url);
 	curl_setopt_array($curl, [
 		CURLOPT_CUSTOMREQUEST => $method,
@@ -23,6 +23,11 @@ function call(string $method, string $url, array $body, string $credentials): ar
 	$raw = (string)curl_exec($curl);
 	$status = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 	$answer = json_decode($raw, true);
+	if ($status === 422 && $tries > 1) {
+		// A freshly installed Nextcloud can answer OpenProject's first check too slowly.
+		sleep(10);
+		return call($method, $url, $body, $credentials, $tries - 1);
+	}
 	if ($status >= 300 || !is_array($answer)) {
 		fwrite(STDERR, "$method $url answered $status: $raw\n");
 		exit(1);
@@ -37,7 +42,7 @@ $storage = call('POST', "$openproject/api/v3/storages", [
 		'origin' => ['href' => $nextcloud],
 		'type' => ['href' => 'urn:openproject-org:api:v3:storages:Nextcloud'],
 	],
-], "apikey:$apiKey");
+], "apikey:$apiKey", 3);
 
 $setup = call('POST', "$nextcloud/index.php/apps/integration_openproject/setup", ['values' => [
 	'openproject_instance_url' => $openproject,

@@ -32,9 +32,9 @@ if ($openprojectUrl !== '' && $bakedOpenproject !== '' && $openprojectUrl !== $b
 	echo "OpenProject is at $openprojectUrl.\n";
 }
 
-$bakedNextcloud = rtrim((string)$op->query("SELECT host FROM storages WHERE type = 'Storages::NextcloudStorage' LIMIT 1")->fetchColumn(), '/');
+$bakedNextcloud = rtrim((string)$op->query("SELECT host FROM storages WHERE provider_type = 'Storages::NextcloudStorage' LIMIT 1")->fetchColumn(), '/');
 if ($nextcloudUrl !== '' && $bakedNextcloud !== '' && $nextcloudUrl !== $bakedNextcloud) {
-	$op->prepare("UPDATE storages SET host = ? WHERE type = 'Storages::NextcloudStorage'")->execute([$nextcloudUrl . '/']);
+	$op->prepare("UPDATE storages SET host = ? WHERE provider_type = 'Storages::NextcloudStorage'")->execute([$nextcloudUrl . '/']);
 	$op->prepare('UPDATE oauth_applications SET redirect_uri = REPLACE(redirect_uri, ?, ?)')->execute([$bakedNextcloud, $nextcloudUrl]);
 	echo "Nextcloud is at $nextcloudUrl for OpenProject.\n";
 }
