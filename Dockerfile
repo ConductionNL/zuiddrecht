@@ -19,6 +19,7 @@ ARG INTEGRATION_OPENPROJECT_VERSION=3.3.0
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
+ARG USER_OIDC_VERSION=8.13.0
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
@@ -28,6 +29,8 @@ RUN set -eux; \
     curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/dossiq/releases/download/v${DOSSIQ_VERSION}/dossiq-${DOSSIQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v${PIPELINQ_VERSION}/pipelinq-${PIPELINQ_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v${USER_OIDC_VERSION}/user_oidc-v${USER_OIDC_VERSION}.tar.gz" | tar -xz; \
+    test -f user_oidc/appinfo/info.xml; \
     test -f openregister/appinfo/info.xml; \
     test -f dossiq/lib/Settings/example-sets/zuiddrecht.json; \
     test -f pipelinq/lib/Settings/example-sets/zuiddrecht.json; \
