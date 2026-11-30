@@ -107,7 +107,8 @@ Nog niet alles volgt de taal:
 
 - De lijst met dashboards in het menu staat in het Nederlands. Alleen de kop van het geopende dashboard volgt uw taal.
 - Een paar widgettitels hebben één taal, zoals die van de agenda, de aandachtspunten en de widgets uit andere apps.
-- Het app-overzicht en de mededelingen hebben één taal.
+- Het app-overzicht, het nieuws en de mededelingen hebben één taal: Engels.
+- Datums volgen de landinstelling (**Locale**), niet de taal. Kies daar ook Nederland voor Nederlandse datums.
 - De voorbeeldgegevens van dossiq en pipelinq zijn Nederlands en Engels door elkaar, zoals de apps ze meeleveren.
 
 ## Inloggen
