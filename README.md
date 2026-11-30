@@ -95,13 +95,21 @@ De demo start in het Engels. Zo stapt een medewerker over naar het Nederlands:
 2. Kies bij **Personal info** onder **Language** voor **Nederlands**.
 3. Ververs de pagina.
 
-De werkplek staat dan in het Nederlands. De teksten op de dashboards blijven in deze versie nog Engels. De taal geldt alleen voor die medewerker. Een beheerder kan het ook voor iemand instellen:
+De werkplek staat dan in het Nederlands, en de dashboards ook: titels, widgets en teksten. De taal geldt alleen voor die medewerker. Een beheerder kan het ook voor iemand instellen:
 
 ```bash
 docker compose exec -u www-data nextcloud php occ user:setting pieter core lang nl
 ```
 
 OpenProject heeft een eigen taalinstelling. Die vindt u in OpenProject onder **My account**.
+
+Nog niet alles volgt de taal:
+
+- De lijst met dashboards in het menu staat in het Nederlands. Alleen de kop van het geopende dashboard volgt uw taal.
+- Een paar widgettitels hebben één taal, zoals die van de agenda, de aandachtspunten en de widgets uit andere apps.
+- Het app-overzicht, het nieuws en de mededelingen hebben één taal: Engels.
+- Datums volgen de landinstelling (**Locale**), niet de taal. Kies daar ook Nederland voor Nederlandse datums.
+- De voorbeeldgegevens van dossiq en pipelinq zijn Nederlands en Engels door elkaar, zoals de apps ze meeleveren.
 
 ## Inloggen
 
@@ -135,10 +143,10 @@ Kopieer `.env.example` naar `.env` en pas aan wat u wilt. Zonder `.env` gelden d
 | `OPENPROJECT_PORT` | `8081` | Poort van OpenProject op uw computer |
 | `ADMIN_PASSWORD` | `admin` | Wachtwoord van de beheerder, in Nextcloud en OpenProject |
 | `DEMO_PASSWORD` | leeg | Ander wachtwoord voor de demo-medewerkers, in Nextcloud en OpenProject |
-| `DEMO_LANGUAGE` | `en` | Standaardtaal: `en` of `nl` |
+| `DEMO_LANGUAGE` | `en` | Standaardtaal voor wie zelf geen taal kiest: `en` of `nl` |
 | `ZUIDDRECHT_TAG` | `latest` | Versie van de image |
 
-Deze instellingen werken bij de eerste start van de werkplek. Wijzigt u ze later, begin dan opnieuw. Met `DEMO_LANGUAGE=nl` wordt Nederlands de standaardtaal en laadt de eerste start de dashboards opnieuw in het Nederlands. Dat kost ongeveer twintig seconden extra.
+Deze instellingen werken bij de eerste start van de werkplek. Wijzigt u ze later, begin dan opnieuw. Met `DEMO_LANGUAGE=nl` start de demo in het Nederlands. De dashboards hebben beide talen al, er wordt niets opnieuw geladen.
 
 ## Stoppen en opnieuw beginnen
 
