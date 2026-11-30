@@ -1,8 +1,9 @@
 # SPDX-FileCopyrightText: 2026 Conduction B.V.
 # SPDX-License-Identifier: EUPL-1.2
 #
-# Nextcloud with thematiq, launchpad and the OpenProject integration, installed
-# and seeded at build time so a demo starts in seconds. Run snapshot/build.sh first: it installs the demo
+# Nextcloud with thematiq, launchpad, OpenRegister, dossiq, pipelinq and the
+# OpenProject integration, installed and seeded at build time so a demo starts
+# in seconds. Run snapshot/build.sh first: it installs the demo
 # once from the `apps` stage and writes the result to snapshot/out.
 #
 #   docker build --target db -t ghcr.io/conductionnl/zuiddrecht-db .
@@ -15,12 +16,21 @@ FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
 ARG THEMATIQ_VERSION=1.2.49-unstable.20261127105728
 ARG LAUNCHPAD_VERSION=1.1.25-unstable.20261127151102
 ARG INTEGRATION_OPENPROJECT_VERSION=3.3.0
+ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
+ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
+ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
     curl -fsSL "https://github.com/ConductionNL/thematiq/releases/download/v${THEMATIQ_VERSION}/thematiq-${THEMATIQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/launchpad/releases/download/v${LAUNCHPAD_VERSION}/launchpad-${LAUNCHPAD_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud/integration_openproject/releases/download/v${INTEGRATION_OPENPROJECT_VERSION}/integration_openproject-${INTEGRATION_OPENPROJECT_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/ConductionNL/dossiq/releases/download/v${DOSSIQ_VERSION}/dossiq-${DOSSIQ_VERSION}.tar.gz" | tar -xz; \
+    curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v${PIPELINQ_VERSION}/pipelinq-${PIPELINQ_VERSION}.tar.gz" | tar -xz; \
+    test -f openregister/appinfo/info.xml; \
+    test -f dossiq/lib/Settings/example-sets/zuiddrecht.json; \
+    test -f pipelinq/lib/Settings/example-sets/zuiddrecht.json; \
     test -f launchpad/data/demo-seed/zuiddrecht-boards.json; \
     test -f thematiq/css/tokens/zuiddrecht.css; \
     chown -R www-data:www-data /usr/src/nextcloud/custom_apps; \

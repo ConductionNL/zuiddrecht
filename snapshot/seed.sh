@@ -19,6 +19,11 @@ occ maintenance:install -n \
 occ app:enable thematiq
 occ app:enable launchpad
 occ app:enable integration_openproject
+# Case management and customer contact, both on OpenRegister. Enabled before
+# the demo boards load, so their widgets and tiles are placed.
+occ app:enable openregister
+occ app:enable dossiq
+occ app:enable pipelinq
 occ app:disable firstrunwizard
 occ background:cron
 
@@ -33,10 +38,16 @@ occ thematiq:theme:set zuiddrecht --sync-core
 # Demo users, groups and the boards of identity.conduction.nl/screens.
 occ launchpad:demo:load --retire-showcases --lang=en
 
-# Values encrypted with the instance secret would be unreadable once the
-# container picks its own secret; the notifications app recreates these.
-occ config:app:delete notifications webpush_vapid_pubkey
-occ config:app:delete notifications webpush_vapid_privkey
+# The demo cases and customer contacts the apps ship. The cases go to the
+# Zuiddrecht team in build.sh; the permits team works the customer side too.
+occ dossiq:demo:seed
+occ pipelinq:demo:seed
+for group in dossiq-medewerkers behandelaars sales klantcontact; do
+    for user in pieter marieke sanne; do
+        occ group:adduser "$group" "$user"
+    done
+done
+
 
 # OpenProject runs next to Nextcloud on localhost, which Nextcloud otherwise refuses to call.
 occ config:system:set allow_local_remote_servers --value=true --type=boolean

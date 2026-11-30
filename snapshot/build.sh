@@ -72,8 +72,9 @@ done
 users=$(occ user:list --info --output=json | docker exec -i "$nc" php -r '
     $users = [];
     foreach (json_decode(stream_get_contents(STDIN), true) as $id => $info) {
-        if ($id !== "admin") {
-            $users[] = ["id" => $id, "name" => $info["display_name"], "email" => $info["email"] ?: "$id@zuiddrecht.example"];
+        // People have an email address; admin and the apps' service accounts have none.
+        if ($id !== "admin" && ($info["email"] ?? "") !== "") {
+            $users[] = ["id" => $id, "name" => $info["display_name"], "email" => $info["email"]];
         }
     }
     echo json_encode($users);')
@@ -81,6 +82,9 @@ echo "$users" | docker exec -i "$op" sh -c 'cat > /tmp/users.json'
 docker cp snapshot/openproject/seed.rb "$op":/tmp/seed.rb
 docker cp snapshot/openproject/tokens.rb "$op":/tmp/tokens.rb
 docker exec "$op" bundle exec rails runner /tmp/seed.rb /tmp/users.json "$password"
+
+docker cp snapshot/assign-cases.php "$nc":/assign-cases.php
+docker exec -u www-data "$nc" php /assign-cases.php "$nc_url"
 
 docker exec -u www-data "$nc" php /link.php "$nc_url" "$op_url" "$(docker exec "$op" cat /tmp/apikey)"
 logins=$(echo "$users" | docker exec -i "$nc" php -r 'foreach (json_decode(stream_get_contents(STDIN), true) as $u) { echo $u["id"], " "; }')
@@ -93,6 +97,14 @@ docker exec "$pg" psql -q -U openproject -d openproject \
     -c 'INSERT INTO zuiddrecht_demo VALUES (current_date)'
 
 docker exec "$nc" apache2ctl stop
+# The requests above recreate the Web Push keys, encrypted with the instance
+# secret; the notifications app makes new ones in each container.
+occ config:app:delete notifications webpush_vapid_pubkey
+occ config:app:delete notifications webpush_vapid_privkey
+# OpenRegister's tenant keys, which hold its audit chain key, are encrypted
+# with the instance secret too. Without them OpenRegister starts a new chain.
+occ config:app:delete openregister audit_chain_keyed_from
+docker exec "$pg" psql -q -U nextcloud -d nextcloud -c 'DELETE FROM oc_openregister_tenant_keys'
 occ config:system:set dbhost --value=db
 docker stop "$op" >/dev/null
 
