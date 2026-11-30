@@ -27,7 +27,10 @@ occ app:enable openregister
 occ app:enable opencatalogi
 occ app:enable dossiq
 occ app:enable pipelinq
+occ app:enable calendar
 occ app:disable firstrunwizard
+# Launchpad is the start page; Nextcloud's own Dashboard would be a second one.
+occ app:disable dashboard
 occ background:cron
 
 # English by default; every user can switch to Dutch in their personal settings.
@@ -37,6 +40,10 @@ occ config:system:set default_phone_region --value=NL
 occ config:system:set defaultapp --value=launchpad
 
 occ thematiq:theme:set zuiddrecht --sync-core
+# The apps pinned to the top bar for everyone who has not chosen their own.
+# Mail is pinned ahead of its install: it joins once thematiq and Mail can
+# run side by side, and a pin of an app that is not there is not shown.
+occ config:app:set thematiq menu.pinned --value='["mail","calendar","dossiq","pipelinq"]'
 
 # The Zuiddrecht example set is the story: its cast (employees, residents and
 # businesses, with accounts and groups), the cases, customer contacts and Woo

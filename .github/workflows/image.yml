@@ -45,10 +45,13 @@ jobs:
       - name: Theme, apps and demo seed are in place
         run: |
           occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
-          for app in thematiq launchpad integration_openproject openregister opencatalogi dossiq pipelinq; do
+          for app in thematiq launchpad integration_openproject openregister opencatalogi dossiq pipelinq calendar; do
               occ app:list --enabled | grep -E "^\s+- $app:"
           done
           occ config:app:get thematiq token_set | grep -x zuiddrecht
+          if occ app:list --enabled | grep -E '^\s+- dashboard:'; then exit 1; fi
+          occ config:app:get thematiq menu.pinned | jq -e '. == ["mail","calendar","dossiq","pipelinq"]'
+          occ config:system:get defaultapp | grep -x launchpad
           occ user:info pieter
           curl -fs --retry 3 --retry-all-errors --retry-delay 2 http://localhost:8080/login | grep -qi zuiddrecht
           curl -fs --retry 3 --retry-all-errors --retry-delay 2 -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
