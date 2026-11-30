@@ -23,6 +23,8 @@ occ app:enable user_oidc
 # Case management and customer contact, both on OpenRegister. Enabled before
 # the demo boards load, so their widgets and tiles are placed.
 occ app:enable openregister
+# OpenCatalogi publishes the Woo decisions of the story's cases.
+occ app:enable opencatalogi
 occ app:enable dossiq
 occ app:enable pipelinq
 occ app:disable firstrunwizard
@@ -36,14 +38,31 @@ occ config:system:set defaultapp --value=launchpad
 
 occ thematiq:theme:set zuiddrecht --sync-core
 
+# The Zuiddrecht example set is the story: its cast (employees, residents and
+# businesses, with accounts and groups), the cases, customer contacts and Woo
+# publications of every enabled app, and OpenRegister's mock BRP and KVK
+# registers with a row for every cast person and business. The set changes
+# the enforcement matrix dossiq installs with its lhs-matrix package, so that
+# package is installed first. The check writes nothing; the install exits 2
+# when something did not arrive and names each, which leaves the rest of the
+# demo usable, so only a refusal (1) stops the build. --daily keeps the dates
+# of the cases following the day the demo is viewed.
+occ dossiq:package:install lhs-matrix
+occ openregister:example-set:install zuiddrecht --check
+status=0
+setpriv --reuid=www-data --regid=www-data --init-groups env OC_PASS='Zuiddrecht-demo-2026!' \
+    php occ openregister:example-set:install zuiddrecht --password-from-env --daily || status=$?
+if [ "$status" -ne 0 ] && [ "$status" -ne 2 ]; then
+    exit "$status"
+fi
+
 # Demo users, groups and the boards of identity.conduction.nl/screens, in
 # every language the seed ships: each user reads them in their own language.
+# After the example set, so the boards see its users and groups; pieter is
+# the set's account and keeps it.
 occ launchpad:demo:load --retire-showcases
 
-# The demo cases and customer contacts the apps ship. The cases go to the
-# Zuiddrecht team in build.sh; the permits team works the customer side too.
-occ dossiq:demo:seed
-occ pipelinq:demo:seed
+# The permits team works the cases and the customer side too.
 for group in dossiq-medewerkers behandelaars sales klantcontact; do
     for user in pieter marieke sanne; do
         occ group:adduser "$group" "$user"

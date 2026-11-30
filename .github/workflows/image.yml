@@ -45,7 +45,7 @@ jobs:
       - name: Theme, apps and demo seed are in place
         run: |
           occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
-          for app in thematiq launchpad integration_openproject openregister dossiq pipelinq; do
+          for app in thematiq launchpad integration_openproject openregister opencatalogi dossiq pipelinq; do
               occ app:list --enabled | grep -E "^\s+- $app:"
           done
           occ config:app:get thematiq token_set | grep -x zuiddrecht
@@ -69,6 +69,23 @@ jobs:
                   "http://localhost:8080/index.php/apps/openregister/api/objects/$path?_limit=1" \
                   | grep -q '"total":[1-9]'
           done
+
+      - name: The story set and the BRP and KVK demo registers are in place
+        run: |
+          occ() { docker compose exec -T -u www-data nextcloud php occ "$@"; }
+          occ openregister:example-set:list | grep -x 'zuiddrecht (installed): .*'
+          api=http://localhost:8080/index.php/apps/openregister/api/objects
+          get() {
+              curl -fs --retry 3 --retry-all-errors --retry-delay 2 -u 'pieter:Zuiddrecht-demo-2026!' "$api/$1"
+          }
+          for path in brp/ingeschreven-persoon kvk/maatschappelijke-activiteit kvk/vestiging; do
+              get "$path?_limit=1" | jq -e '.total > 0'
+          done
+          # Sanne de Vries and Slagerij Van der Berg of the Zuiddrecht cast, looked up the way the apps do.
+          get 'brp/ingeschreven-persoon?burgerservicenummer=999994001' \
+              | jq -e '.total == 1 and .results[0].geslachtsnaam == "Vries"'
+          get 'kvk/maatschappelijke-activiteit?kvkNummer=00001001' \
+              | jq -e '.total == 1 and .results[0].naam == "Slagerij Van der Berg"'
 
       - name: OpenProject runs and Nextcloud reads pieter's work packages from it
         run: |
