@@ -8,6 +8,7 @@ De omgeving bevat:
 - **[Thematiq](https://github.com/ConductionNL/thematiq)**, met het thema Zuiddrecht: kleuren, lettertype, logo en de driekleurige streep.
 - **[Launchpad](https://github.com/ConductionNL/launchpad)**, de startpagina. Elke medewerker landt op een eigen dashboard.
 - **[OpenRegister](https://github.com/ConductionNL/openregister)**, de registers waarin de apps hieronder hun gegevens bewaren.
+- **[OpenCatalogi](https://github.com/ConductionNL/opencatalogi)**, waar de gemeente Woo-besluiten en andere stukken publiceert.
 - **[dossiq](https://github.com/ConductionNL/dossiq)**, voor zaakgericht werken: vergunningen, klachten, meldingen en subsidies.
 - **[pipelinq](https://github.com/ConductionNL/pipelinq)**, voor klantcontact: klanten, contactpersonen en leads.
 - **[Keycloak](https://www.keycloak.org/)**, waar de demo-medewerkers wonen. Nextcloud logt via Keycloak in met OpenID Connect.
@@ -217,11 +218,20 @@ Elke kopie van de images bevat dezelfde installatie. Een paar waarden zijn daard
 
 Logboeken bekijkt u met `docker compose logs nextcloud`, `docker compose logs openproject` of `docker compose logs keycloak`.
 
+## Demoregisters
+
+De zaken en klantcontacten verwijzen naar inwoners en bedrijven. Die staan in twee demoregisters in OpenRegister:
+
+- **BRP**, de Basisregistratie Personen: fictieve inwoners met een burgerservicenummer, zoals Sanne de Vries (999994001).
+- **KVK**, het Handelsregister: fictieve bedrijven en vestigingen met een KVK-nummer, zoals Slagerij Van der Berg (00001001).
+
+Het zijn nepregisters. Alle personen, bedrijven en nummers zijn verzonnen; de burgerservicenummers liggen in de testreeks die nooit aan echte mensen wordt uitgegeven. Ze komen mee met de voorbeeldset Zuiddrecht van OpenRegister, samen met de medewerkers, zaken, klantcontacten en publicaties van het verhaal. Een app die een BSN of KVK-nummer opzoekt, vindt hier dus altijd een antwoord.
+
 ## Hoe het werkt
 
-De demo bestaat uit twee eigen images en de officiële image van OpenProject. `ghcr.io/conductionnl/zuiddrecht` is de officiële Nextcloud-image met Thematiq, Launchpad, OpenRegister, dossiq, pipelinq en de OpenProject-app, al geïnstalleerd en gevuld. `ghcr.io/conductionnl/zuiddrecht-db` is PostgreSQL met twee databases: die van Nextcloud en die van OpenProject. Er wordt bij het starten dus niets gedownload of geïnstalleerd.
+De demo bestaat uit twee eigen images en de officiële image van OpenProject. `ghcr.io/conductionnl/zuiddrecht` is de officiële Nextcloud-image met Thematiq, Launchpad, OpenRegister, OpenCatalogi, dossiq, pipelinq en de OpenProject-app, al geïnstalleerd en gevuld. `ghcr.io/conductionnl/zuiddrecht-db` is PostgreSQL met twee databases: die van Nextcloud en die van OpenProject. Er wordt bij het starten dus niets gedownload of geïnstalleerd.
 
-Die installatie maakt [`snapshot/build.sh`](snapshot/build.sh). Het script start Nextcloud en OpenProject één keer met een lege database. [`snapshot/seed.sh`](snapshot/seed.sh) zet de apps aan, kiest het thema en laadt de demo. Daarna vult [`snapshot/openproject`](snapshot/openproject) OpenProject met dezelfde gebruikers en een project, koppelt de twee programma's en verbindt elke medewerker alvast met OpenProject. Het resultaat is een SQL-dump en de map met gegevens. Die werken op elke processor, dus dezelfde snapshot dient amd64 en arm64.
+Die installatie maakt [`snapshot/build.sh`](snapshot/build.sh). Het script start Nextcloud en OpenProject één keer met een lege database. [`snapshot/seed.sh`](snapshot/seed.sh) zet de apps aan, kiest het thema en installeert de voorbeeldset Zuiddrecht met `occ openregister:example-set:install zuiddrecht`. Daarna laadt Launchpad de startpagina's. Daarna vult [`snapshot/openproject`](snapshot/openproject) OpenProject met dezelfde gebruikers en een project, koppelt de twee programma's en verbindt elke medewerker alvast met OpenProject. Het resultaat is een SQL-dump en de map met gegevens. Die werken op elke processor, dus dezelfde snapshot dient amd64 en arm64.
 
 OpenProject deelt het netwerk van de Nextcloud-container. Daardoor bereiken de twee elkaar op dezelfde adressen als uw browser, ook op `localhost`. De werkpakketten in de demo krijgen bij de eerste start datums vanaf vandaag.
 
