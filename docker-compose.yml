@@ -105,7 +105,7 @@ services:
       KC_HEALTH_ENABLED: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
-      JAVA_OPTS_KC_HEAP: -XX:InitialRAMPercentage=1 -XX:MaxRAMPercentage=5
+      JAVA_OPTS_KC_HEAP: -Xms64m -Xmx256m
       KEYCLOAK_DEMO_PASSWORD: ${DEMO_PASSWORD:-Zuiddrecht-demo-2026!}
       KEYCLOAK_NEXTCLOUD_SECRET: ${KEYCLOAK_CLIENT_SECRET:-zuiddrecht-nextcloud-secret}
       NEXTCLOUD_URL: ${NEXTCLOUD_URL:-http://localhost:${PORT:-8080}}

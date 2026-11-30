@@ -39,8 +39,8 @@ jobs:
           start=$(date +%s)
           docker compose up -d --pull missing --wait --wait-timeout 120 db redis nextcloud
           echo "Nextcloud healthy after $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
-          docker compose up -d --pull missing --wait --wait-timeout 420 openproject
-          echo "OpenProject healthy after $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
+          docker compose up -d --pull missing --wait --wait-timeout 420 openproject keycloak
+          echo "OpenProject and Keycloak healthy after $(( $(date +%s) - start )) s" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Theme, apps and demo seed are in place
         run: |
@@ -53,6 +53,14 @@ jobs:
           curl -fs http://localhost:8080/login | grep -qi zuiddrecht
           curl -fs -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
               http://localhost:8080/ocs/v2.php/cloud/user > /dev/null
+
+      - name: Keycloak is the OpenID Connect provider
+        run: |
+          docker compose exec -T -u www-data nextcloud php occ user_oidc:provider | grep -q Keycloak
+          curl -fs http://localhost:8082/realms/zuiddrecht/.well-known/openid-configuration \
+              | grep -q '"issuer":"http://localhost:8082/realms/zuiddrecht"'
+          curl -fs http://localhost:8080/login | grep -o 'alternativeLogins" value="[^"]*' \
+              | cut -d'"' -f3 | base64 -d | grep -q 'Log in with Keycloak'
 
       - name: Pieter reads his cases and the customer contacts
         run: |
