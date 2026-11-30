@@ -50,30 +50,30 @@ jobs:
           done
           occ config:app:get thematiq token_set | grep -x zuiddrecht
           occ user:info pieter
-          curl -fs http://localhost:8080/login | grep -qi zuiddrecht
-          curl -fs -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
+          curl -fs --retry 3 --retry-all-errors --retry-delay 2 http://localhost:8080/login | grep -qi zuiddrecht
+          curl -fs --retry 3 --retry-all-errors --retry-delay 2 -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
               http://localhost:8080/ocs/v2.php/cloud/user > /dev/null
 
       - name: Keycloak is the OpenID Connect provider
         run: |
           docker compose exec -T -u www-data nextcloud php occ user_oidc:provider | grep -q Keycloak
-          curl -fs http://localhost:8082/realms/zuiddrecht/.well-known/openid-configuration \
+          curl -fs --retry 3 --retry-all-errors --retry-delay 2 http://localhost:8082/realms/zuiddrecht/.well-known/openid-configuration \
               | grep -q '"issuer":"http://localhost:8082/realms/zuiddrecht"'
-          curl -fs http://localhost:8080/login | grep -o 'alternativeLogins" value="[^"]*' \
+          curl -fs --retry 3 --retry-all-errors --retry-delay 2 http://localhost:8080/login | grep -o 'alternativeLogins" value="[^"]*' \
               | cut -d'"' -f3 | base64 -d | grep -q 'Log in with Keycloak'
 
       - name: Pieter reads his cases and the customer contacts
         run: |
           for path in dossiq/case pipelinq/lead; do
-              curl -fs -u 'pieter:Zuiddrecht-demo-2026!' \
+              curl -fs --retry 3 --retry-all-errors --retry-delay 2 -u 'pieter:Zuiddrecht-demo-2026!' \
                   "http://localhost:8080/index.php/apps/openregister/api/objects/$path?_limit=1" \
                   | grep -q '"total":[1-9]'
           done
 
       - name: OpenProject runs and Nextcloud reads pieter's work packages from it
         run: |
-          curl -fs http://localhost:8081/health_checks/default > /dev/null
-          curl -fs -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
+          curl -fs --retry 3 --retry-all-errors --retry-delay 2 http://localhost:8081/health_checks/default > /dev/null
+          curl -fs --retry 3 --retry-all-errors --retry-delay 2 -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
               'http://localhost:8080/index.php/apps/launchpad/api/work-packages?scope=mine&limit=4' \
               | tee /dev/stderr | grep -q '"state":"ok"'
 

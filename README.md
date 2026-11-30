@@ -86,9 +86,9 @@ Open <http://localhost:8080> (of uw eigen poort) en log in als `pieter` met wach
 
 De eerste pagina na het starten laadt soms een halve minuut. Daarna gaat het vlot.
 
-OpenProject staat op <http://localhost:8081>. U logt daar in met dezelfde gebruiker en hetzelfde wachtwoord. OpenProject logt niet via Keycloak in: in de gratis Community-versie werkt OpenID Connect alleen met een Enterprise-licentie. Het wachtwoord is daarom in beide gelijk.
+OpenProject staat op <http://localhost:8081>. U logt daar in met dezelfde gebruiker en hetzelfde wachtwoord. Pieter vindt er het project Gemeente Zuiddrecht met zijn werkpakketten. In Nextcloud ziet hij die op het dashboard, in de widget van OpenProject en in de zoekfunctie. OpenProject logt niet via Keycloak in: in de gratis Community-versie werkt OpenID Connect alleen met een Enterprise-licentie. Het wachtwoord is daarom in beide gelijk.
 
-Keycloak zelf beheert u op <http://localhost:8082/admin>, gebruiker `admin`, wachtwoord `admin`. Pieter vindt er het project Gemeente Zuiddrecht met zijn werkpakketten. In Nextcloud ziet hij die op het dashboard, in de widget van OpenProject en in de zoekfunctie.
+Keycloak zelf beheert u op <http://localhost:8082/admin>, gebruiker `admin`, wachtwoord `admin`.
 
 ## Taal
 
