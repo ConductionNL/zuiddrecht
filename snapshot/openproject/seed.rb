@@ -11,6 +11,9 @@ people = JSON.parse(File.read(ARGV.fetch(0)))
 password = ARGV.fetch(1)
 admin = User.find_by!(login: "admin")
 
+# The snapshot has no mail server; deleting a project would mail its members.
+ActionMailer::Base.perform_deliveries = false
+
 # The demo projects of the standard seed would put admin's work in front of everyone.
 Project.where.not(identifier: "zuiddrecht").find_each do |project|
   Projects::DeleteService.new(user: admin, model: project).call
@@ -31,15 +34,18 @@ users = people.to_h do |person|
   [user.login, user]
 end
 
-project = Project.find_by(identifier: "zuiddrecht") || Project.create!(
+project = Project.find_by(identifier: "zuiddrecht") || Projects::CreateService.new(user: admin).call(
   name: "Gemeente Zuiddrecht",
   identifier: "zuiddrecht",
+  workspace_type: "project",
   public: false,
   description: "Werk van de afdeling Vergunningen en het project Havenpark."
-)
+).tap { |result| raise result.errors.full_messages.join(", ") unless result.success? }.result
 project.enabled_module_names = %w[work_package_tracking gantt board_view calendar_view storages]
-project.types = Type.where(name: %w[Task Milestone Phase]).to_a
 project.save!
+Type.where(name: ["Task", "Milestone", "Summary task"]).find_each do |type|
+  ProjectType.find_or_create_by!(project:, type:) { |link| link.variant = type.default_variant }
+end
 
 role = ProjectRole.find_by!(name: "Member")
 users.each_value do |user|
@@ -48,7 +54,7 @@ users.each_value do |user|
   Member.create!(project:, principal: user, roles: [role])
 end
 
-task = Type.find_by!(name: "Task")
+task = project.enabled_types.find_by(name: "Task") || raise("Task is not enabled in the project")
 status = Status.find_by(name: "In progress") || Status.default
 work = {
   "pieter" => [
@@ -84,5 +90,8 @@ work.each do |login, items|
     raise result.errors.full_messages.join(", ") unless result.success?
   end
 end
+
+# The API key link.php creates the storage with; tokens.rb removes it again.
+File.write("/tmp/apikey", Token::API.create!(user: admin, token_name: "snapshot").plain_value)
 
 puts "OpenProject seeded: #{users.size} users, #{WorkPackage.where(project:).count} work packages."

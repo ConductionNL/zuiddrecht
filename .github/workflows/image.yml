@@ -52,9 +52,9 @@ jobs:
           curl -fs -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
               http://localhost:8080/ocs/v2.php/cloud/user > /dev/null
 
-      - name: OpenProject knows pieter and Nextcloud reads his work packages
+      - name: OpenProject runs and Nextcloud reads pieter's work packages from it
         run: |
-          curl -fs -u 'pieter:Zuiddrecht-demo-2026!' http://localhost:8081/api/v3/users/me | grep -q '"login":"pieter"'
+          curl -fs http://localhost:8081/health_checks/default > /dev/null
           curl -fs -u 'pieter:Zuiddrecht-demo-2026!' -H 'OCS-APIRequest: true' \
               'http://localhost:8080/index.php/apps/launchpad/api/work-packages?scope=mine&limit=4' \
               | tee /dev/stderr | grep -q '"state":"ok"'

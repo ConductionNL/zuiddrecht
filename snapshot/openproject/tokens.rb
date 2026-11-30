@@ -35,4 +35,6 @@ tokens = ARGV.to_h do |login|
   }]
 end
 
+Token::API.where(user: User.find_by!(login: "admin")).delete_all
+
 puts JSON.generate(tokens)

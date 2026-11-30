@@ -82,7 +82,7 @@ docker cp snapshot/openproject/seed.rb "$op":/tmp/seed.rb
 docker cp snapshot/openproject/tokens.rb "$op":/tmp/tokens.rb
 docker exec "$op" bundle exec rails runner /tmp/seed.rb /tmp/users.json "$password"
 
-docker exec -u www-data "$nc" php /link.php "$nc_url" "$op_url"
+docker exec -u www-data "$nc" php /link.php "$nc_url" "$op_url" "$(docker exec "$op" cat /tmp/apikey)"
 logins=$(echo "$users" | docker exec -i "$nc" php -r 'foreach (json_decode(stream_get_contents(STDIN), true) as $u) { echo $u["id"], " "; }')
 # shellcheck disable=SC2086
 docker exec "$op" bundle exec rails runner /tmp/tokens.rb $logins | tail -n 1 \
