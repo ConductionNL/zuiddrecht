@@ -13,15 +13,15 @@
    "medium": 0
   },
   "LpDepartment": {
-   "high": 15,
-   "medium": 5
+   "high": 11,
+   "medium": 4
   },
   "LpIntranet1440": {
-   "high": 20,
+   "high": 11,
    "medium": 4
   },
   "LpManagement1440": {
-   "high": 22,
+   "high": 10,
    "medium": 6
   },
   "LpStart": {
