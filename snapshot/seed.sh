@@ -77,6 +77,9 @@ done
 # pieter knows his workplace: the launchpad seed marks its walkthrough seen for
 # him (walkthroughSeenVersion), and so is the apps menu's tour.
 occ user:setting pieter thematiq apps_menu_walkthrough_seen_version "$(occ config:app:get thematiq installed_version)"
+# Hanneke closed the case system's maintenance notice (board LpManagement draws
+# her page without it; the team lead's and the intranet's still show it).
+occ user:setting hanneke launchpad pref_dismissed-notices '["5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a12"]'
 
 # The permits team works the cases and the customer side too.
 for group in dossiq-medewerkers behandelaars sales klantcontact; do
