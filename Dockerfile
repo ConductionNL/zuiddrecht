@@ -25,10 +25,12 @@ ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
-ARG THEMATIQ_REF=
-# launchpad development, for the announcements in the reader's language before
-# launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
-ARG LAUNCHPAD_REF=812bbd4e05f765e80800ee22de3e9d7bfbc1b4af
+# thematiq and launchpad development, so the pixel guard measures what the KvK
+# work merges there (lane ZG). Empty builds the *_VERSION release again.
+ARG THEMATIQ_REF=1cbb7391ad7849ec084b3f883453fcd6001263f5
+# launchpad development: the announcements in the reader's language and the role
+# users on their own pages (launchpad #2924), before launchpad releases them.
+ARG LAUNCHPAD_REF=615d69f844cc46381c52bc973f7ac6a10355f8c5
 ARG OPENREGISTER_REF=
 ARG DOSSIQ_REF=
 ARG PIPELINQ_REF=

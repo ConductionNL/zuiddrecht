@@ -68,6 +68,16 @@ fi
 # the set's account and keeps it.
 occ launchpad:demo:load --retire-showcases
 
+# Every account reads the demo in its language (English; DEMO_LANGUAGE switches it
+# at the first start). An account without one would follow the visitor's browser,
+# so a Dutch browser saw the team lead's page in Dutch and pieter's in English.
+for user in $(occ user:list --output=json | php -r 'foreach (json_decode(stream_get_contents(STDIN), true) as $id => $name) { if ($id !== "admin") { echo $id, "\n"; } }'); do
+    [ -n "$(occ user:setting --default-value= "$user" core lang)" ] || occ user:setting "$user" core lang en
+done
+# pieter knows his workplace: the launchpad seed marks its walkthrough seen for
+# him (walkthroughSeenVersion), and so is the apps menu's tour.
+occ user:setting pieter thematiq apps_menu_walkthrough_seen_version "$(occ config:app:get thematiq installed_version)"
+
 # The permits team works the cases and the customer side too.
 for group in dossiq-medewerkers behandelaars sales klantcontact; do
     for user in pieter marieke sanne; do
