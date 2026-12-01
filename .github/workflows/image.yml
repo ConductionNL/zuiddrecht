@@ -172,7 +172,7 @@ jobs:
       - name: Print the role boards' reports (ZG bisect)
         if: always()
         run: |
-          for b in AppMenu LpDepartment LpManagement1440 LpIntranet1440 LpStart; do
+          for b in AppMenu DqHeader DqSidebar LpDepartment LpManagement1440 LpIntranet1440 LpStart; do
               echo "::group::$b"; cat "compdiff-out/$b.md" 2>/dev/null || ls compdiff-out; echo "::endgroup::"
               node -e 'const r=require(process.argv[1]); const pick=o=>JSON.stringify(o).slice(0,4000); console.log(Object.keys(r).join(",")); for (const k of ["extraOnLive","missingOnLive","extra","missing","unpaired"]) if (r[k]) console.log(k, pick(r[k]));' "$PWD/compdiff-out/$b.json" || true
           done
