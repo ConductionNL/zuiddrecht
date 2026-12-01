@@ -36,6 +36,12 @@ if [ ! -f data/.first-start-done ]; then
     fi
     if [ "${DEMO_LANGUAGE:-en}" != en ]; then
         occ config:system:set default_language --value="$DEMO_LANGUAGE"
+        # The snapshot gives every account English (snapshot/seed.sh); they follow the demo's language.
+        for user in $(occ user:list --output=json | php -r 'foreach (json_decode(stream_get_contents(STDIN), true) as $id => $name) { echo $id, "\n"; }'); do
+            if [ "$(occ user:setting --default-value= "$user" core lang)" = en ]; then
+                occ user:setting "$user" core lang "$DEMO_LANGUAGE"
+            fi
+        done
     fi
     if [ -n "${OIDC_DISCOVERY_URI:-}" ]; then
         occ user_oidc:provider Keycloak \
