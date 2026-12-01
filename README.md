@@ -110,9 +110,9 @@ OpenProject heeft een eigen taalinstelling. Die vindt u in OpenProject onder **M
 
 Nog niet alles volgt de taal:
 
-- De lijst met dashboards in het menu staat in het Nederlands. Alleen de kop van het geopende dashboard volgt uw taal.
-- Een paar widgettitels hebben één taal, zoals die van de agenda, de aandachtspunten en de widgets uit andere apps.
-- Het app-overzicht, het nieuws en de mededelingen hebben één taal: Engels.
+- In de lijst met dashboards houdt het dashboard Vandaag de naam **Today**. De kop van het dashboard volgt wel uw taal.
+- De mededeling bovenaan en de nieuwsberichten blijven Engels.
+- De statussen van werkpakketten komen uit OpenProject en volgen de taal die u daar kiest.
 - Datums volgen de landinstelling (**Locale**), niet de taal. Kies daar ook Nederland voor Nederlandse datums.
 - De voorbeeldgegevens van dossiq en pipelinq zijn Nederlands en Engels door elkaar, zoals de apps ze meeleveren.
 
