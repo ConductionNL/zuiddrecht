@@ -1,5 +1,5 @@
 DqHeader	/apps/dossiq/	--lang	en	--ds	zuiddrecht	--chrome
-DqSidebar	/apps/dossiq/	--lang	en	--ds	zuiddrecht	--chrome	--live-region	#app-navigation-vue
+DqSidebar	/apps/dossiq/dashboard	--lang	en	--ds	zuiddrecht	--chrome	--live-region	#app-navigation-vue
 AppMenu	/apps/dossiq/	--lang	en	--ds	zuiddrecht	--chrome	--ignore	#app-content|#app-content-vue	--steps	[{"click":".app-menu__waffle"},{"wait":1500},{"clickIf":".cn-walkthrough__close"},{"wait":800}]
 NcLogin	/login	--lang	en	--ds	zuiddrecht	--login	none
 LpStart	/apps/launchpad/	--lang	en	--ds	zuiddrecht
