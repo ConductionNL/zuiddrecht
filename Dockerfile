@@ -28,7 +28,7 @@ ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 ARG THEMATIQ_REF=
 # launchpad development, for the announcements in the reader's language before
 # launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
-ARG LAUNCHPAD_REF=812bbd4e05f765e80800ee22de3e9d7bfbc1b4af
+ARG LAUNCHPAD_REF=092b21d1a4a6bbc81ca1c027eda6df1d3bc226b8
 ARG OPENREGISTER_REF=
 ARG DOSSIQ_REF=
 ARG PIPELINQ_REF=

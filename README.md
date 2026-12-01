@@ -106,6 +106,8 @@ De werkplek staat dan in het Nederlands, en de dashboards ook: titels, widgets, 
 docker compose exec -u www-data nextcloud php occ user:setting pieter core lang nl
 ```
 
+Een beheerder past de mededelingen per taal aan in het mededelingenformulier van Launchpad. Daar kiest hij de taal, voegt een taal toe of haalt er een weg.
+
 OpenProject heeft een eigen taalinstelling. Die vindt u in OpenProject onder **My account**.
 
 Nog niet alles volgt de taal:
@@ -237,7 +239,7 @@ OpenProject deelt het netwerk van de Nextcloud-container. Daardoor bereiken de t
 
 Keycloak leest bij het starten [`keycloak/zuiddrecht-realm.json`](keycloak/zuiddrecht-realm.json). Dat bestand bevat dezelfde medewerkers als de demo van Launchpad. Bij de eerste start meldt Nextcloud Keycloak aan als OpenID Connect-provider.
 
-De versies van de apps staan in de [`Dockerfile`](Dockerfile). Standaard komt elke app uit een release. Een pin als `LAUNCHPAD_REF` bouwt de app in plaats daarvan uit de broncode van één commit, net zoals de release dat doet. Zo krijgt de demo een gemergde wijziging voordat de app een nieuwe release heeft. Launchpad staat nu zo vastgezet, voor de mededelingen in de taal van de lezer. Maak `LAUNCHPAD_REF` leeg en de demo gebruikt weer de release uit `LAUNCHPAD_VERSION`.
+De versies van de apps staan in de [`Dockerfile`](Dockerfile). Standaard komt elke app uit een release. Een pin als `LAUNCHPAD_REF` bouwt de app in plaats daarvan uit de broncode van één commit, net zoals de release dat doet. Zo krijgt de demo een gemergde wijziging voordat de app een nieuwe release heeft. Launchpad staat nu zo vastgezet, voor de mededelingen in de taal van de lezer en het formulier om ze per taal te bewerken. Maak `LAUNCHPAD_REF` leeg en de demo gebruikt weer de release uit `LAUNCHPAD_VERSION`.
 
 Een wijziging op `main` bouwt en publiceert nieuwe images. Wilt u zelf bouwen:
 
