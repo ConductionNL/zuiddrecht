@@ -12,7 +12,7 @@ De omgeving bevat:
 - **[dossiq](https://github.com/ConductionNL/dossiq)**, voor zaakgericht werken: vergunningen, klachten, meldingen en subsidies.
 - **[pipelinq](https://github.com/ConductionNL/pipelinq)**, voor klantcontact: klanten, contactpersonen en leads.
 - **[Keycloak](https://www.keycloak.org/)**, waar de demo-medewerkers wonen. Nextcloud logt via Keycloak in met OpenID Connect.
-- **[Agenda](https://apps.nextcloud.com/apps/calendar)**, de agenda van Nextcloud. Agenda, Dossiq en Pipelinq staan voor iedereen vast in de bovenbalk.
+- **[Agenda](https://apps.nextcloud.com/apps/calendar)** en **[Mail](https://apps.nextcloud.com/apps/mail)**, de agenda en de mail van Nextcloud. Mail, Agenda, Dossiq en Pipelinq staan voor iedereen vast in de bovenbalk.
 - **[OpenProject](https://www.openproject.org/)**, voor projecten en werkpakketten. Het is gekoppeld aan Nextcloud met de officiële app [OpenProject Integration](https://apps.nextcloud.com/apps/integration_openproject). De werkpakketten op de dashboards komen daaruit.
 
 De demo start in het Engels. Elke medewerker kan zelf naar het Nederlands overstappen, zie [Taal](#taal).
