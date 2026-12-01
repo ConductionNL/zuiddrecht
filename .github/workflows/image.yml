@@ -29,8 +29,8 @@ env:
   OPENREGISTER_REF: ${{ inputs.openregister_ref }}
   DOSSIQ_REF: ${{ inputs.dossiq_ref }}
   PIPELINQ_REF: ${{ inputs.pipelinq_ref }}
-  THEMATIQ_REF: ${{ inputs.thematiq_ref }}
-  LAUNCHPAD_REF: ${{ inputs.launchpad_ref }}
+  THEMATIQ_REF: ${{ inputs.thematiq_ref || 'v1.2.55-unstable.20261201060154' }}
+  LAUNCHPAD_REF: ${{ inputs.launchpad_ref || 'zg/src-green' }}
   DESIGN_SYSTEM_REF: ${{ inputs.design_system_ref || 'main' }}
 
 jobs:
