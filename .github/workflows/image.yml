@@ -169,6 +169,13 @@ jobs:
           COMPDIFF_COMMS_PASSWORD: Zuiddrecht-demo-2026!
           COMPDIFF_SKIP_FIRST_RUN: dossiq,pipelinq,launchpad,openregister
         run: .github/compdiff/run.sh design-system .github/compdiff/zuiddrecht.tsv compdiff-out .github/compdiff/baseline.json
+      - name: Chrome DOM dump (temporary, lane PX)
+        continue-on-error: true
+        run: |
+          t=$(mktemp -d); npm install --prefix "$t" --no-save --no-audit --no-fund playwright@1.63.0 >/dev/null
+          export PLAYWRIGHT_MODULE="$t/node_modules/playwright" CHROME=$(command -v google-chrome)
+          node .github/compdiff/chromedump.mjs pieter 'Zuiddrecht-demo-2026!' /apps/dossiq/
+          node .github/compdiff/chromedump.mjs pieter 'Zuiddrecht-demo-2026!' /apps/dossiq/ .app-menu__waffle
       - name: Upload the compdiff reports
         if: always()
         uses: actions/upload-artifact@v4
