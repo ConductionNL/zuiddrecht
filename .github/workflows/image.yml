@@ -9,6 +9,13 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      openregister_ref: {description: 'OpenRegister commit or branch (empty: the pinned release)', required: false, default: ''}
+      dossiq_ref: {description: 'dossiq commit or branch', required: false, default: ''}
+      pipelinq_ref: {description: 'pipelinq commit or branch', required: false, default: ''}
+      thematiq_ref: {description: 'thematiq commit or branch', required: false, default: ''}
+      launchpad_ref: {description: 'launchpad commit or branch', required: false, default: ''}
+      design_system_ref: {description: 'design-system ref for the boards and compdiff', required: false, default: ''}
 
 permissions:
   contents: read
@@ -16,6 +23,15 @@ permissions:
 
 env:
   IMAGE: ghcr.io/conductionnl/zuiddrecht
+  # Pins for a measurement. Empty keeps the Dockerfile's release. To measure a
+  # branch, set its line here in a draft pull request (or run the workflow by
+  # hand with the inputs) and read the compdiff artifact. See the README.
+  OPENREGISTER_REF: ${{ inputs.openregister_ref }}
+  DOSSIQ_REF: ${{ inputs.dossiq_ref }}
+  PIPELINQ_REF: ${{ inputs.pipelinq_ref }}
+  THEMATIQ_REF: ${{ inputs.thematiq_ref }}
+  LAUNCHPAD_REF: ${{ inputs.launchpad_ref }}
+  DESIGN_SYSTEM_REF: ${{ inputs.design_system_ref || 'main' }}
 
 jobs:
   image:
@@ -23,16 +39,48 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # A branch is resolved to its commit, so the build cache never serves an
+      # older build of it. Only the pins that are set become build arguments:
+      # `args` for the build-push steps, BUILD_FLAGS for docker build.
+      - name: Pins
+        id: pins
+        run: |
+          flags=
+          {
+              echo 'args<<EOF'
+              for app in openregister dossiq pipelinq thematiq launchpad; do
+                  var=$(echo "${app}_REF" | tr a-z A-Z)
+                  ref=${!var}
+                  [ -n "$ref" ] || continue
+                  case "$ref" in
+                  v*) commit=$ref ;;
+                  *) commit=$(git ls-remote "https://github.com/ConductionNL/$app" "refs/heads/$ref" | cut -f1)
+                     commit=${commit:-$ref} ;;
+                  esac
+                  echo "$var=$commit"
+                  flags="$flags --build-arg $var=$commit"
+                  echo "Pinned $app to $ref ($commit)" >> "$GITHUB_STEP_SUMMARY"
+              done
+              echo EOF
+          } >> "$GITHUB_OUTPUT"
+          [ -z "$flags" ] || flags="$flags --secret id=github_token,env=GITHUB_TOKEN"
+          echo "BUILD_FLAGS=$flags" >> "$GITHUB_ENV"
+
       # Installs the demo once, natively. The SQL dump and the data directory it
       # writes are independent of the CPU architecture, so both platforms below
       # are built from this one snapshot.
       - name: Snapshot
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: snapshot/build.sh
 
       - name: Build for the smoke test
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           docker build --target db -t "$IMAGE-db:latest" .
-          docker build -t "$IMAGE:latest" .
+          # shellcheck disable=SC2086
+          docker build $BUILD_FLAGS -t "$IMAGE:latest" .
 
       - name: Start the demo
         run: |
@@ -99,6 +147,35 @@ jobs:
               'http://localhost:8080/index.php/apps/launchpad/api/work-packages?scope=mine&limit=4' \
               | tee /dev/stderr | grep -q '"state":"ok"'
 
+      # The pixel measure: each Zuiddrecht board of the workplace layer against
+      # the running demo, with design-system's compdiff. It fails when a board's
+      # high or medium flag count rises above .github/compdiff/baseline.json, so
+      # a change for another house style (KvK) cannot worsen Zuiddrecht.
+      - uses: actions/checkout@v4
+        with:
+          repository: ConductionNL/design-system
+          ref: ${{ env.DESIGN_SYSTEM_REF }}
+          path: design-system
+      - name: Pixel measure (compdiff) of the Zuiddrecht boards, against the baseline
+        env:
+          COMPDIFF_USER: pieter
+          COMPDIFF_PASSWORD: Zuiddrecht-demo-2026!
+          COMPDIFF_TEAMLEAD_USER: marieke
+          COMPDIFF_TEAMLEAD_PASSWORD: Zuiddrecht-demo-2026!
+          COMPDIFF_DIRECTOR_USER: hanneke
+          COMPDIFF_DIRECTOR_PASSWORD: Zuiddrecht-demo-2026!
+          COMPDIFF_COMMS_USER: communicatie
+          COMPDIFF_COMMS_PASSWORD: Zuiddrecht-demo-2026!
+          COMPDIFF_SKIP_FIRST_RUN: dossiq,pipelinq,launchpad,openregister
+        run: .github/compdiff/run.sh design-system .github/compdiff/zuiddrecht.tsv compdiff-out .github/compdiff/baseline.json
+      - name: Upload the compdiff reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compdiff-zuiddrecht
+          path: compdiff-out/
+          if-no-files-found: ignore
+
       - name: Logs
         if: failure()
         run: docker compose logs
@@ -156,3 +233,5 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ steps.pins.outputs.args }}
+          secrets: github_token=${{ secrets.GITHUB_TOKEN }}
