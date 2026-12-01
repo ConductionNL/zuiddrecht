@@ -247,6 +247,30 @@ docker build -t ghcr.io/conductionnl/zuiddrecht .
 docker compose up -d --pull missing
 ```
 
+## Pixelmeting
+
+Na de smoketest meet de workflow de borden van de werkplek uit de
+[design-system](https://github.com/ConductionNL/design-system) tegen de draaiende demo, per onderdeel, met
+`scripts/screens/compdiff`: de bovenbalk, de zijbalk, het appmenu, de inlogpagina en de startpagina's per rol. De borden
+en de gebruikers staan in [.github/compdiff/zuiddrecht.tsv](.github/compdiff/zuiddrecht.tsv). De samenvatting van de run
+toont per bord het aantal vlaggen: hoog (onderdelen die afwijken, ontbreken of te veel zijn) en midden (knoppen, velden
+en rijen). Het artefact `compdiff-zuiddrecht` bevat per bord een rapport (`.md`, `.json`) en de twee schermafdrukken.
+
+De stap faalt als een bord meer vlaggen heeft dan in [.github/compdiff/baseline.json](.github/compdiff/baseline.json).
+Zo kan een wijziging voor een andere huisstijl Zuiddrecht niet verslechteren. Daalt een aantal, zet dan de nieuwe
+aantallen uit `counts.json` in het artefact in een pull request in de baseline.
+
+Zo meet u een eigen branch:
+
+1. Open een draft pull request op deze repository.
+2. Zet in `.github/workflows/image.yml` onder `env` de pin van uw app op uw branch of commit, bijvoorbeeld
+   `THEMATIQ_REF: feat/mijn-wijziging`. Leeg houdt de release uit de Dockerfile. Er zijn pinnen voor
+   `OPENREGISTER_REF`, `DOSSIQ_REF`, `PIPELINQ_REF`, `THEMATIQ_REF`, `LAUNCHPAD_REF` en `DESIGN_SYSTEM_REF`.
+3. Wacht op de run `Image` en lees de samenvatting en het artefact `compdiff-zuiddrecht`. Sluit de pull request
+   daarna; merge hem niet.
+
+Zonder pull request kan het ook: start de workflow `Image` met de hand (Run workflow) en vul de pinnen in.
+
 ## Licentie
 
 [EUPL-1.2](LICENSE). Gemaakt door [Conduction](https://conduction.nl).

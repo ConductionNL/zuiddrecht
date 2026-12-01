@@ -11,31 +11,71 @@
 
 ARG NEXTCLOUD_VERSION=34.0.6-apache
 
-FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
+FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS node
+FROM --platform=$BUILDPLATFORM composer:2 AS composer
+
+# Puts thematiq, launchpad, OpenRegister, dossiq and pipelinq in place. Each is
+# pinned to a release; <APP>_REF builds a commit or branch from source instead
+# (the Image workflow's pins, to measure a branch). What it makes is the same
+# on every CPU, so it runs once, on the platform of the builder.
+FROM --platform=$BUILDPLATFORM nextcloud:${NEXTCLOUD_VERSION} AS build
 
 ARG THEMATIQ_VERSION=1.2.55-unstable.20261201060601
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
-ARG INTEGRATION_OPENPROJECT_VERSION=3.3.0
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
-ARG OPENCATALOGI_VERSION=2.1.97-unstable.20261130084331
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
+ARG THEMATIQ_REF=
+ARG LAUNCHPAD_REF=
+ARG OPENREGISTER_REF=
+ARG DOSSIQ_REF=
+ARG PIPELINQ_REF=
+
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --chmod=0755 image/build-app.sh /build-app.sh
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends git unzip patch python3 make g++; \
+    rm -rf /var/lib/apt/lists/*; \
+    ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm; \
+    ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx; \
+    npm install -g npm@11
+
+ENV COMPOSER_ALLOW_SUPERUSER=1
+# One app at a time: webpack builds side by side do not fit a CI runner.
+RUN --mount=type=secret,id=github_token /build-app.sh thematiq "${THEMATIQ_REF:-v$THEMATIQ_VERSION}"
+RUN --mount=type=secret,id=github_token /build-app.sh launchpad "${LAUNCHPAD_REF:-v$LAUNCHPAD_VERSION}"
+RUN --mount=type=secret,id=github_token /build-app.sh openregister "${OPENREGISTER_REF:-v$OPENREGISTER_VERSION}"
+RUN --mount=type=secret,id=github_token /build-app.sh dossiq "${DOSSIQ_REF:-v$DOSSIQ_VERSION}"
+RUN --mount=type=secret,id=github_token /build-app.sh pipelinq "${PIPELINQ_REF:-v$PIPELINQ_VERSION}"
+
+FROM nextcloud:${NEXTCLOUD_VERSION} AS apps
+
+ARG INTEGRATION_OPENPROJECT_VERSION=3.3.0
+ARG OPENCATALOGI_VERSION=2.1.97-unstable.20261130084331
 ARG USER_OIDC_VERSION=8.13.0
 ARG CALENDAR_VERSION=6.7.0
 ARG MAIL_VERSION=5.13.4
 
 RUN set -eux; \
     cd /usr/src/nextcloud/custom_apps; \
-    curl -fsSL "https://github.com/ConductionNL/thematiq/releases/download/v${THEMATIQ_VERSION}/thematiq-${THEMATIQ_VERSION}.tar.gz" | tar -xz; \
-    curl -fsSL "https://github.com/ConductionNL/launchpad/releases/download/v${LAUNCHPAD_VERSION}/launchpad-${LAUNCHPAD_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud/integration_openproject/releases/download/v${INTEGRATION_OPENPROJECT_VERSION}/integration_openproject-${INTEGRATION_OPENPROJECT_VERSION}.tar.gz" | tar -xz; \
-    curl -fsSL "https://github.com/ConductionNL/openregister/releases/download/v${OPENREGISTER_VERSION}/openregister-${OPENREGISTER_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/ConductionNL/opencatalogi/releases/download/v${OPENCATALOGI_VERSION}/opencatalogi-${OPENCATALOGI_VERSION}.tar.gz" | tar -xz; \
-    curl -fsSL "https://github.com/ConductionNL/dossiq/releases/download/v${DOSSIQ_VERSION}/dossiq-${DOSSIQ_VERSION}.tar.gz" | tar -xz; \
-    curl -fsSL "https://github.com/ConductionNL/pipelinq/releases/download/v${PIPELINQ_VERSION}/pipelinq-${PIPELINQ_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/user_oidc/releases/download/v${USER_OIDC_VERSION}/user_oidc-v${USER_OIDC_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/calendar/releases/download/v${CALENDAR_VERSION}/calendar-v${CALENDAR_VERSION}.tar.gz" | tar -xz; \
     curl -fsSL "https://github.com/nextcloud-releases/mail/releases/download/v${MAIL_VERSION}/mail-v${MAIL_VERSION}.tar.gz" | tar -xz; \
+    test -f opencatalogi/appinfo/info.xml
+
+COPY --from=build /usr/src/nextcloud/custom_apps/thematiq /usr/src/nextcloud/custom_apps/thematiq
+COPY --from=build /usr/src/nextcloud/custom_apps/launchpad /usr/src/nextcloud/custom_apps/launchpad
+COPY --from=build /usr/src/nextcloud/custom_apps/openregister /usr/src/nextcloud/custom_apps/openregister
+COPY --from=build /usr/src/nextcloud/custom_apps/dossiq /usr/src/nextcloud/custom_apps/dossiq
+COPY --from=build /usr/src/nextcloud/custom_apps/pipelinq /usr/src/nextcloud/custom_apps/pipelinq
+RUN set -eux; \
+    cd /usr/src/nextcloud/custom_apps; \
     test -f user_oidc/appinfo/info.xml; \
     test -f calendar/appinfo/info.xml; \
     test -f mail/appinfo/info.xml; \

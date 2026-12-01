@@ -31,7 +31,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker build --target apps -t zuiddrecht-apps .
+# BUILD_FLAGS: the build arguments of the Image workflow's pins, when any are set.
+# shellcheck disable=SC2086
+docker build --target apps ${BUILD_FLAGS:-} -t zuiddrecht-apps .
 
 pg=$(docker run -d -e POSTGRES_DB=nextcloud -e POSTGRES_USER=nextcloud \
     -e POSTGRES_PASSWORD=zuiddrecht postgres:17-alpine)
