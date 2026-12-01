@@ -108,6 +108,8 @@ docker compose exec -u www-data nextcloud php occ user:setting pieter core lang 
 
 OpenProject heeft een eigen taalinstelling. Die vindt u in OpenProject onder **My account**.
 
+Een beheerder bewerkt de mededelingen per taal in het mededelingenformulier van Launchpad. Daar kiest u een taal, voegt u er een toe of haalt u er een weg. Ontbreekt een vertaling, dan ziet de lezer de tekst in de hoofdtaal.
+
 Nog niet alles volgt de taal:
 
 - De categorie van een nieuwsbericht, zoals **Information**, blijft Engels.
@@ -239,7 +241,7 @@ Keycloak leest bij het starten [`keycloak/zuiddrecht-realm.json`](keycloak/zuidd
 
 De versies van de apps staan in de [`Dockerfile`](Dockerfile). Standaard komt elke app uit een release. Een pin als `LAUNCHPAD_REF` bouwt de app in plaats daarvan uit de broncode van één commit, net zoals de release dat doet. Zo krijgt de demo een gemergde wijziging voordat de app een nieuwe release heeft. Launchpad staat nu zo vastgezet, voor de mededelingen in de taal van de lezer. Maak `LAUNCHPAD_REF` leeg en de demo gebruikt weer de release uit `LAUNCHPAD_VERSION`.
 
-Een wijziging op `main` bouwt en publiceert nieuwe images. Wilt u zelf bouwen:
+De images bouwt en publiceert u door de workflow `Image` met de hand te starten (Actions, Run workflow). Een push of pull request start hem niet: GitHub Actions is nu voor de releases van de apps. Wilt u zelf bouwen:
 
 ```bash
 snapshot/build.sh
@@ -261,16 +263,9 @@ De stap faalt als een bord meer vlaggen heeft dan in [.github/compdiff/baseline.
 Zo kan een wijziging voor een andere huisstijl Zuiddrecht niet verslechteren. Daalt een aantal, zet dan de nieuwe
 aantallen uit `counts.json` in het artefact in een pull request in de baseline.
 
-Zo meet u een eigen branch:
-
-1. Open een draft pull request op deze repository.
-2. Zet in `.github/workflows/image.yml` onder `env` de pin van uw app op uw branch of commit, bijvoorbeeld
-   `THEMATIQ_REF: feat/mijn-wijziging`. Leeg houdt wat de Dockerfile vastlegt. Er zijn pinnen voor
-   `OPENREGISTER_REF`, `DOSSIQ_REF`, `PIPELINQ_REF`, `THEMATIQ_REF`, `LAUNCHPAD_REF` en `DESIGN_SYSTEM_REF`.
-3. Wacht op de run `Image` en lees de samenvatting en het artefact `compdiff-zuiddrecht`. Sluit de pull request
-   daarna; merge hem niet.
-
-Zonder pull request kan het ook: start de workflow `Image` met de hand (Run workflow) en vul de pinnen in.
+Zo meet u een eigen branch: start de workflow `Image` met de hand (Run workflow) en vul de pin van uw app in, bijvoorbeeld
+`thematiq_ref: feat/mijn-wijziging`. Leeg houdt wat de Dockerfile vastlegt. Lees daarna de samenvatting en het artefact
+`compdiff-zuiddrecht`. Een pull request start de meting niet.
 
 ## Licentie
 
