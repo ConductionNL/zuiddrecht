@@ -170,6 +170,7 @@ jobs:
           COMPDIFF_SKIP_FIRST_RUN: dossiq,pipelinq,launchpad,openregister
         run: .github/compdiff/run.sh design-system .github/compdiff/zuiddrecht.tsv compdiff-out .github/compdiff/baseline.json
       - name: Chrome DOM dump (temporary, lane PX)
+        if: always()
         continue-on-error: true
         run: |
           t=$(mktemp -d); npm install --prefix "$t" --no-save --no-audit --no-fund playwright@1.63.0 >/dev/null
