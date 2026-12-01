@@ -100,7 +100,7 @@ De demo start in het Engels. Zo stapt een medewerker over naar het Nederlands:
 2. Kies bij **Personal info** onder **Language** voor **Nederlands**.
 3. Ververs de pagina.
 
-De werkplek staat dan in het Nederlands, en de dashboards ook: titels, widgets en teksten. De taal geldt alleen voor die medewerker. Een beheerder kan het ook voor iemand instellen:
+De werkplek staat dan in het Nederlands, en de dashboards ook: titels, widgets, teksten, de mededeling bovenaan met haar bevestigingsvraag en de nieuwsberichten. In de lijst met dashboards heet het dashboard Today dan **Vandaag**. De taal geldt alleen voor die medewerker. Een beheerder kan het ook voor iemand instellen:
 
 ```bash
 docker compose exec -u www-data nextcloud php occ user:setting pieter core lang nl
@@ -110,11 +110,10 @@ OpenProject heeft een eigen taalinstelling. Die vindt u in OpenProject onder **M
 
 Nog niet alles volgt de taal:
 
-- In de lijst met dashboards houdt het dashboard Vandaag de naam **Today**. De kop van het dashboard volgt wel uw taal.
-- De mededeling bovenaan en de nieuwsberichten blijven Engels.
+- De categorie van een nieuwsbericht, zoals **Information**, blijft Engels.
 - De statussen van werkpakketten komen uit OpenProject en volgen de taal die u daar kiest.
-- Datums volgen de landinstelling (**Locale**), niet de taal. Kies daar ook Nederland voor Nederlandse datums.
-- De voorbeeldgegevens van dossiq en pipelinq zijn Nederlands en Engels door elkaar, zoals de apps ze meeleveren.
+- Datums volgen de landinstelling (**Locale**), niet de taal: de datum in de begroeting en bij het nieuws. Kies daar ook Nederland voor Nederlandse datums.
+- De voorbeeldgegevens van dossiq en pipelinq zijn Nederlands en Engels door elkaar, zoals de apps ze meeleveren. Bij **Mijn zaken** staan daardoor statussen als **In behandeling** naast **In progress** en **Decision**.
 
 ## Inloggen
 
@@ -238,7 +237,9 @@ OpenProject deelt het netwerk van de Nextcloud-container. Daardoor bereiken de t
 
 Keycloak leest bij het starten [`keycloak/zuiddrecht-realm.json`](keycloak/zuiddrecht-realm.json). Dat bestand bevat dezelfde medewerkers als de demo van Launchpad. Bij de eerste start meldt Nextcloud Keycloak aan als OpenID Connect-provider.
 
-De versies van de apps staan in de [`Dockerfile`](Dockerfile). Een wijziging op `main` bouwt en publiceert nieuwe images. Wilt u zelf bouwen:
+De versies van de apps staan in de [`Dockerfile`](Dockerfile). Standaard komt elke app uit een release. Een pin als `LAUNCHPAD_REF` bouwt de app in plaats daarvan uit de broncode van één commit, net zoals de release dat doet. Zo krijgt de demo een gemergde wijziging voordat de app een nieuwe release heeft. Launchpad staat nu zo vastgezet, voor de mededelingen in de taal van de lezer. Maak `LAUNCHPAD_REF` leeg en de demo gebruikt weer de release uit `LAUNCHPAD_VERSION`.
+
+Een wijziging op `main` bouwt en publiceert nieuwe images. Wilt u zelf bouwen:
 
 ```bash
 snapshot/build.sh
@@ -264,7 +265,7 @@ Zo meet u een eigen branch:
 
 1. Open een draft pull request op deze repository.
 2. Zet in `.github/workflows/image.yml` onder `env` de pin van uw app op uw branch of commit, bijvoorbeeld
-   `THEMATIQ_REF: feat/mijn-wijziging`. Leeg houdt de release uit de Dockerfile. Er zijn pinnen voor
+   `THEMATIQ_REF: feat/mijn-wijziging`. Leeg houdt wat de Dockerfile vastlegt. Er zijn pinnen voor
    `OPENREGISTER_REF`, `DOSSIQ_REF`, `PIPELINQ_REF`, `THEMATIQ_REF`, `LAUNCHPAD_REF` en `DESIGN_SYSTEM_REF`.
 3. Wacht op de run `Image` en lees de samenvatting en het artefact `compdiff-zuiddrecht`. Sluit de pull request
    daarna; merge hem niet.

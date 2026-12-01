@@ -63,7 +63,8 @@ jobs:
               done
               echo EOF
           } >> "$GITHUB_OUTPUT"
-          [ -z "$flags" ] || flags="$flags --secret id=github_token,env=GITHUB_TOKEN"
+          # The Dockerfile may pin a commit of its own, so the token always goes in.
+          flags="$flags --secret id=github_token,env=GITHUB_TOKEN"
           echo "BUILD_FLAGS=$flags" >> "$GITHUB_ENV"
 
       # Installs the demo once, natively. The SQL dump and the data directory it
