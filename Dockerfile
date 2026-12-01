@@ -11,8 +11,8 @@
 
 ARG NEXTCLOUD_VERSION=34.0.6-apache
 
-FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS node
-FROM --platform=$BUILDPLATFORM composer:2 AS composer
+FROM --platform=$BUILDPLATFORM node:22.23.5-bookworm-slim AS node
+FROM --platform=$BUILDPLATFORM composer:2.11.3 AS composer
 
 # Puts thematiq, launchpad, OpenRegister, dossiq and pipelinq in place. Each is
 # pinned to a release; <APP>_REF builds a commit or branch from source instead
@@ -20,13 +20,15 @@ FROM --platform=$BUILDPLATFORM composer:2 AS composer
 # on every CPU, so it runs once, on the platform of the builder.
 FROM --platform=$BUILDPLATFORM nextcloud:${NEXTCLOUD_VERSION} AS build
 
-ARG THEMATIQ_VERSION=1.2.55-unstable.20261201060601
+ARG THEMATIQ_VERSION=1.2.55-unstable.20261201071538
 ARG LAUNCHPAD_VERSION=1.1.29-unstable.20261130172551
 ARG OPENREGISTER_VERSION=2.2.0-dev.20261129002949
 ARG DOSSIQ_VERSION=0.4.77-unstable.20261129094808
 ARG PIPELINQ_VERSION=0.5.56-unstable.20261130082334
 ARG THEMATIQ_REF=
-ARG LAUNCHPAD_REF=
+# launchpad development, for the announcements in the reader's language before
+# launchpad releases them. Empty builds the LAUNCHPAD_VERSION release again.
+ARG LAUNCHPAD_REF=812bbd4e05f765e80800ee22de3e9d7bfbc1b4af
 ARG OPENREGISTER_REF=
 ARG DOSSIQ_REF=
 ARG PIPELINQ_REF=
