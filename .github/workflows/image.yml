@@ -29,7 +29,7 @@ env:
   OPENREGISTER_REF: ${{ inputs.openregister_ref }}
   DOSSIQ_REF: ${{ inputs.dossiq_ref }}
   PIPELINQ_REF: ${{ inputs.pipelinq_ref }}
-  THEMATIQ_REF: ${{ inputs.thematiq_ref || 'v1.2.55-unstable.20261201071538' }}
+  THEMATIQ_REF: ${{ inputs.thematiq_ref || '1cbb7391ad7849ec084b3f883453fcd6001263f5' }}
   LAUNCHPAD_REF: ${{ inputs.launchpad_ref || '615d69f844cc46381c52bc973f7ac6a10355f8c5' }}
   DESIGN_SYSTEM_REF: ${{ inputs.design_system_ref || 'main' }}
 
@@ -172,7 +172,7 @@ jobs:
       - name: Print the role boards' reports (ZG bisect)
         if: always()
         run: |
-          for b in AppMenu LpDepartment LpManagement1440 LpIntranet1440 LpStart; do
+          for b in AppMenu DqHeader DqSidebar LpDepartment LpManagement1440 LpIntranet1440 LpStart; do
               echo "::group::$b"; cat "compdiff-out/$b.md" 2>/dev/null || ls compdiff-out; echo "::endgroup::"
               node -e 'const r=require(process.argv[1]); const pick=o=>JSON.stringify(o).slice(0,4000); console.log(Object.keys(r).join(",")); for (const k of ["extraOnLive","missingOnLive","extra","missing","unpaired"]) if (r[k]) console.log(k, pick(r[k]));' "$PWD/compdiff-out/$b.json" || true
           done
