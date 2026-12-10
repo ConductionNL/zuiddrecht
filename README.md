@@ -1,5 +1,8 @@
 # Gemeente Zuiddrecht
 
+> **Deze repository is vervangen door [ConductionNL/workspace-demo](https://github.com/ConductionNL/workspace-demo).** Daar start u Gemeente Zuiddrecht met `./demo up zuiddrecht`, naast de andere voorbeeldorganisaties. Deze repository blijft alleen ter naslag en wordt niet meer bijgewerkt.
+
+
 Een demo-omgeving van de gemeente Zuiddrecht. Die gemeente bestaat niet. U start een eigen Nextcloud-werkplek in de huisstijl van Zuiddrecht, met medewerkers, groepen en startpagina's al ingevuld. Zo probeert u zelf hoe een gemeentelijke werkplek op Nextcloud werkt.
 
 De omgeving bevat:
